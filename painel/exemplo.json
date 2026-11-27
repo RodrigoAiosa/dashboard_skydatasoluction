@@ -1,0 +1,1795 @@
+{
+ "gerado_em": "2026-11-27T14:05:00Z",
+ "dias": 30,
+ "exemplo": true,
+ "kpis": {
+  "sessoes": 1716,
+  "visitantes": 1372,
+  "paginas": 1716,
+  "duracao_media_seg": 148,
+  "tempo_ativo_medio_seg": 97,
+  "scroll_medio_pct": 58,
+  "rejeicao_pct": 41.3,
+  "sessoes_raiox": 87,
+  "conversoes": 31,
+  "conversao_pct": 1.81,
+  "mobile": 960,
+  "aceite_pct": 72.4
+ },
+ "kpis_anterior": {
+  "sessoes": 1475,
+  "visitantes": 1201,
+  "duracao_media_seg": 131,
+  "tempo_ativo_medio_seg": 90,
+  "scroll_medio_pct": 55,
+  "rejeicao_pct": 44.0,
+  "sessoes_raiox": 61,
+  "conversoes": 25,
+  "conversao_pct": 1.6
+ },
+ "serie": [
+  {
+   "dia": "2026-10-29",
+   "sessoes": 60,
+   "visitantes": 48,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-10-30",
+   "sessoes": 65,
+   "visitantes": 52,
+   "conversoes": 3
+  },
+  {
+   "dia": "2026-10-31",
+   "sessoes": 28,
+   "visitantes": 22,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-01",
+   "sessoes": 59,
+   "visitantes": 47,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-02",
+   "sessoes": 63,
+   "visitantes": 50,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-03",
+   "sessoes": 43,
+   "visitantes": 34,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-04",
+   "sessoes": 53,
+   "visitantes": 42,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-05",
+   "sessoes": 45,
+   "visitantes": 36,
+   "conversoes": 1
+  },
+  {
+   "dia": "2026-11-06",
+   "sessoes": 66,
+   "visitantes": 52,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-07",
+   "sessoes": 40,
+   "visitantes": 32,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-08",
+   "sessoes": 60,
+   "visitantes": 48,
+   "conversoes": 1
+  },
+  {
+   "dia": "2026-11-09",
+   "sessoes": 43,
+   "visitantes": 34,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-10",
+   "sessoes": 47,
+   "visitantes": 37,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-11",
+   "sessoes": 80,
+   "visitantes": 64,
+   "conversoes": 3
+  },
+  {
+   "dia": "2026-11-12",
+   "sessoes": 77,
+   "visitantes": 61,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-13",
+   "sessoes": 76,
+   "visitantes": 60,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-14",
+   "sessoes": 50,
+   "visitantes": 40,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-15",
+   "sessoes": 39,
+   "visitantes": 31,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-16",
+   "sessoes": 75,
+   "visitantes": 60,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-17",
+   "sessoes": 58,
+   "visitantes": 46,
+   "conversoes": 1
+  },
+  {
+   "dia": "2026-11-18",
+   "sessoes": 49,
+   "visitantes": 39,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-19",
+   "sessoes": 47,
+   "visitantes": 37,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-20",
+   "sessoes": 59,
+   "visitantes": 47,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-21",
+   "sessoes": 68,
+   "visitantes": 54,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-22",
+   "sessoes": 31,
+   "visitantes": 24,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-23",
+   "sessoes": 76,
+   "visitantes": 60,
+   "conversoes": 3
+  },
+  {
+   "dia": "2026-11-24",
+   "sessoes": 52,
+   "visitantes": 41,
+   "conversoes": 1
+  },
+  {
+   "dia": "2026-11-25",
+   "sessoes": 46,
+   "visitantes": 36,
+   "conversoes": 2
+  },
+  {
+   "dia": "2026-11-26",
+   "sessoes": 85,
+   "visitantes": 68,
+   "conversoes": 0
+  },
+  {
+   "dia": "2026-11-27",
+   "sessoes": 76,
+   "visitantes": 60,
+   "conversoes": 0
+  }
+ ],
+ "origem": [
+  {
+   "origem": "Google",
+   "sessoes": 820,
+   "conversoes": 18
+  },
+  {
+   "origem": "Direto",
+   "sessoes": 410,
+   "conversoes": 9
+  },
+  {
+   "origem": "LinkedIn",
+   "sessoes": 330,
+   "conversoes": 11
+  },
+  {
+   "origem": "WhatsApp",
+   "sessoes": 160,
+   "conversoes": 6
+  },
+  {
+   "origem": "Instagram",
+   "sessoes": 72,
+   "conversoes": 1
+  },
+  {
+   "origem": "Outros sites",
+   "sessoes": 40,
+   "conversoes": 0
+  }
+ ],
+ "dispositivo": [
+  {
+   "nome": "celular",
+   "sessoes": 960
+  },
+  {
+   "nome": "computador",
+   "sessoes": 703
+  },
+  {
+   "nome": "tablet",
+   "sessoes": 51
+  }
+ ],
+ "navegador": [
+  {
+   "nome": "Chrome",
+   "sessoes": 1080
+  },
+  {
+   "nome": "Safari",
+   "sessoes": 390
+  },
+  {
+   "nome": "Edge",
+   "sessoes": 230
+  },
+  {
+   "nome": "Samsung Internet",
+   "sessoes": 80
+  },
+  {
+   "nome": "Firefox",
+   "sessoes": 52
+  }
+ ],
+ "sistema": [
+  {
+   "nome": "Android",
+   "sessoes": 640
+  },
+  {
+   "nome": "Windows",
+   "sessoes": 610
+  },
+  {
+   "nome": "iOS",
+   "sessoes": 370
+  },
+  {
+   "nome": "macOS",
+   "sessoes": 150
+  }
+ ],
+ "secoes": [
+  {
+   "secao": "#inicio",
+   "sessoes": 1716,
+   "pct": 100.0
+  },
+  {
+   "secao": "#sobre",
+   "sessoes": 1190,
+   "pct": 69.3
+  },
+  {
+   "secao": "#cases",
+   "sessoes": 980,
+   "pct": 57.1
+  },
+  {
+   "secao": "#empresas",
+   "sessoes": 760,
+   "pct": 44.3
+  },
+  {
+   "secao": "#raiox",
+   "sessoes": 540,
+   "pct": 31.5
+  },
+  {
+   "secao": "#visoes",
+   "sessoes": 410,
+   "pct": 23.9
+  },
+  {
+   "secao": "#contato",
+   "sessoes": 380,
+   "pct": 22.1
+  },
+  {
+   "secao": "#linkedin",
+   "sessoes": 300,
+   "pct": 17.5
+  },
+  {
+   "secao": "#cursos",
+   "sessoes": 210,
+   "pct": 12.2
+  }
+ ],
+ "funil": {
+  "visitas": 1716,
+  "viram_secao": 1407,
+  "viram_contato": 380,
+  "comecaram_diagnostico": 120,
+  "concluiram_perguntas": 71,
+  "enviaram": 31
+ },
+ "hora": [
+  {
+   "dia_semana": 1,
+   "hora": 0,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 1,
+   "hora": 1,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 1,
+   "hora": 2,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 1,
+   "hora": 3,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 1,
+   "hora": 4,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 1,
+   "hora": 5,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 1,
+   "hora": 6,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 1,
+   "hora": 7,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 1,
+   "hora": 8,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 1,
+   "hora": 9,
+   "sessoes": 14
+  },
+  {
+   "dia_semana": 1,
+   "hora": 10,
+   "sessoes": 12
+  },
+  {
+   "dia_semana": 1,
+   "hora": 11,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 1,
+   "hora": 12,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 1,
+   "hora": 13,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 1,
+   "hora": 14,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 1,
+   "hora": 15,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 1,
+   "hora": 16,
+   "sessoes": 13
+  },
+  {
+   "dia_semana": 1,
+   "hora": 17,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 1,
+   "hora": 18,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 1,
+   "hora": 19,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 1,
+   "hora": 20,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 1,
+   "hora": 21,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 1,
+   "hora": 22,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 1,
+   "hora": 23,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 2,
+   "hora": 0,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 2,
+   "hora": 1,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 2,
+   "hora": 2,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 2,
+   "hora": 3,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 2,
+   "hora": 4,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 2,
+   "hora": 5,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 2,
+   "hora": 6,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 2,
+   "hora": 7,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 2,
+   "hora": 8,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 2,
+   "hora": 9,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 2,
+   "hora": 10,
+   "sessoes": 9
+  },
+  {
+   "dia_semana": 2,
+   "hora": 11,
+   "sessoes": 8
+  },
+  {
+   "dia_semana": 2,
+   "hora": 12,
+   "sessoes": 9
+  },
+  {
+   "dia_semana": 2,
+   "hora": 13,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 2,
+   "hora": 14,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 2,
+   "hora": 15,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 2,
+   "hora": 16,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 2,
+   "hora": 17,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 2,
+   "hora": 18,
+   "sessoes": 12
+  },
+  {
+   "dia_semana": 2,
+   "hora": 19,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 2,
+   "hora": 20,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 2,
+   "hora": 21,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 2,
+   "hora": 22,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 2,
+   "hora": 23,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 3,
+   "hora": 0,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 3,
+   "hora": 1,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 3,
+   "hora": 2,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 3,
+   "hora": 3,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 3,
+   "hora": 4,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 3,
+   "hora": 5,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 3,
+   "hora": 6,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 3,
+   "hora": 7,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 3,
+   "hora": 8,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 3,
+   "hora": 9,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 3,
+   "hora": 10,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 3,
+   "hora": 11,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 3,
+   "hora": 12,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 3,
+   "hora": 13,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 3,
+   "hora": 14,
+   "sessoes": 8
+  },
+  {
+   "dia_semana": 3,
+   "hora": 15,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 3,
+   "hora": 16,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 3,
+   "hora": 17,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 3,
+   "hora": 18,
+   "sessoes": 12
+  },
+  {
+   "dia_semana": 3,
+   "hora": 19,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 3,
+   "hora": 20,
+   "sessoes": 8
+  },
+  {
+   "dia_semana": 3,
+   "hora": 21,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 3,
+   "hora": 22,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 3,
+   "hora": 23,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 4,
+   "hora": 0,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 4,
+   "hora": 1,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 4,
+   "hora": 2,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 4,
+   "hora": 3,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 4,
+   "hora": 4,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 4,
+   "hora": 5,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 4,
+   "hora": 6,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 4,
+   "hora": 7,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 4,
+   "hora": 8,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 4,
+   "hora": 9,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 4,
+   "hora": 10,
+   "sessoes": 15
+  },
+  {
+   "dia_semana": 4,
+   "hora": 11,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 4,
+   "hora": 12,
+   "sessoes": 8
+  },
+  {
+   "dia_semana": 4,
+   "hora": 13,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 4,
+   "hora": 14,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 4,
+   "hora": 15,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 4,
+   "hora": 16,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 4,
+   "hora": 17,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 4,
+   "hora": 18,
+   "sessoes": 13
+  },
+  {
+   "dia_semana": 4,
+   "hora": 19,
+   "sessoes": 11
+  },
+  {
+   "dia_semana": 4,
+   "hora": 20,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 4,
+   "hora": 21,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 4,
+   "hora": 22,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 4,
+   "hora": 23,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 5,
+   "hora": 0,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 5,
+   "hora": 1,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 5,
+   "hora": 2,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 5,
+   "hora": 3,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 5,
+   "hora": 4,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 5,
+   "hora": 5,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 5,
+   "hora": 6,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 5,
+   "hora": 7,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 5,
+   "hora": 8,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 5,
+   "hora": 9,
+   "sessoes": 8
+  },
+  {
+   "dia_semana": 5,
+   "hora": 10,
+   "sessoes": 8
+  },
+  {
+   "dia_semana": 5,
+   "hora": 11,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 5,
+   "hora": 12,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 5,
+   "hora": 13,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 5,
+   "hora": 14,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 5,
+   "hora": 15,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 5,
+   "hora": 16,
+   "sessoes": 13
+  },
+  {
+   "dia_semana": 5,
+   "hora": 17,
+   "sessoes": 13
+  },
+  {
+   "dia_semana": 5,
+   "hora": 18,
+   "sessoes": 9
+  },
+  {
+   "dia_semana": 5,
+   "hora": 19,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 5,
+   "hora": 20,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 5,
+   "hora": 21,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 5,
+   "hora": 22,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 5,
+   "hora": 23,
+   "sessoes": 10
+  },
+  {
+   "dia_semana": 6,
+   "hora": 0,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 1,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 6,
+   "hora": 2,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 6,
+   "hora": 3,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 4,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 6,
+   "hora": 5,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 6,
+   "hora": 6,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 6,
+   "hora": 7,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 6,
+   "hora": 8,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 9,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 6,
+   "hora": 10,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 6,
+   "hora": 11,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 6,
+   "hora": 12,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 13,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 6,
+   "hora": 14,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 15,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 16,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 6,
+   "hora": 17,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 18,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 6,
+   "hora": 19,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 6,
+   "hora": 20,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 6,
+   "hora": 21,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 6,
+   "hora": 22,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 6,
+   "hora": 23,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 7,
+   "hora": 0,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 7,
+   "hora": 1,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 7,
+   "hora": 2,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 7,
+   "hora": 3,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 7,
+   "hora": 4,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 7,
+   "hora": 5,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 7,
+   "hora": 6,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 7,
+   "hora": 7,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 7,
+   "hora": 8,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 7,
+   "hora": 9,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 7,
+   "hora": 10,
+   "sessoes": 4
+  },
+  {
+   "dia_semana": 7,
+   "hora": 11,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 7,
+   "hora": 12,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 7,
+   "hora": 13,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 7,
+   "hora": 14,
+   "sessoes": 1
+  },
+  {
+   "dia_semana": 7,
+   "hora": 15,
+   "sessoes": 5
+  },
+  {
+   "dia_semana": 7,
+   "hora": 16,
+   "sessoes": 7
+  },
+  {
+   "dia_semana": 7,
+   "hora": 17,
+   "sessoes": 2
+  },
+  {
+   "dia_semana": 7,
+   "hora": 18,
+   "sessoes": 9
+  },
+  {
+   "dia_semana": 7,
+   "hora": 19,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 7,
+   "hora": 20,
+   "sessoes": 0
+  },
+  {
+   "dia_semana": 7,
+   "hora": 21,
+   "sessoes": 6
+  },
+  {
+   "dia_semana": 7,
+   "hora": 22,
+   "sessoes": 3
+  },
+  {
+   "dia_semana": 7,
+   "hora": 23,
+   "sessoes": 1
+  }
+ ],
+ "cliques": [
+  {
+   "item": "Fale comigo no WhatsApp",
+   "secao": "#contato",
+   "cliques": 210,
+   "sessoes": 180
+  },
+  {
+   "item": "Ver case completo",
+   "secao": "#cases",
+   "cliques": 190,
+   "sessoes": 140
+  },
+  {
+   "item": "Testar com planilha de exemplo",
+   "secao": "#raiox",
+   "cliques": 150,
+   "sessoes": 120
+  },
+  {
+   "item": "Baixar dashboard HTML",
+   "secao": "#raiox",
+   "cliques": 96,
+   "sessoes": 80
+  },
+  {
+   "item": "Agendar conversa",
+   "secao": "#contato",
+   "cliques": 64,
+   "sessoes": 60
+  },
+  {
+   "item": "LinkedIn",
+   "secao": "#linkedin",
+   "cliques": 58,
+   "sessoes": 50
+  }
+ ],
+ "raiox": {
+  "sessoes": 87,
+  "planilhas": 64,
+  "exemplos": 51,
+  "dashboards": 38,
+  "bases": 22,
+  "antes_depois": 45,
+  "cta": 17,
+  "erros": 2
+ },
+ "locais": [
+  {
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "lat": -23.55,
+   "lon": -46.63,
+   "sessoes": 310,
+   "conversoes": 9
+  },
+  {
+   "cidade": "Osasco",
+   "uf": "SP",
+   "lat": -23.53,
+   "lon": -46.79,
+   "sessoes": 62,
+   "conversoes": 2
+  },
+  {
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "sessoes": 140,
+   "conversoes": 4
+  },
+  {
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "lat": -19.92,
+   "lon": -43.94,
+   "sessoes": 95,
+   "conversoes": 3
+  },
+  {
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "lat": -25.43,
+   "lon": -49.27,
+   "sessoes": 70,
+   "conversoes": 2
+  },
+  {
+   "cidade": "Porto Alegre",
+   "uf": "RS",
+   "lat": -30.03,
+   "lon": -51.23,
+   "sessoes": 48,
+   "conversoes": 1
+  },
+  {
+   "cidade": "Brasília",
+   "uf": "DF",
+   "lat": -15.79,
+   "lon": -47.88,
+   "sessoes": 52,
+   "conversoes": 2
+  },
+  {
+   "cidade": "Recife",
+   "uf": "PE",
+   "lat": -8.05,
+   "lon": -34.88,
+   "sessoes": 31,
+   "conversoes": 0
+  },
+  {
+   "cidade": "Salvador",
+   "uf": "BA",
+   "lat": -12.97,
+   "lon": -38.5,
+   "sessoes": 28,
+   "conversoes": 1
+  },
+  {
+   "cidade": "Campinas",
+   "uf": "SP",
+   "lat": -22.9,
+   "lon": -47.06,
+   "sessoes": 44,
+   "conversoes": 1
+  }
+ ],
+ "estados": [
+  {
+   "uf": "SP",
+   "sessoes": 416
+  },
+  {
+   "uf": "RJ",
+   "sessoes": 140
+  }
+ ],
+ "saida": [
+  {
+   "secao": "#inicio",
+   "sessoes": 510
+  },
+  {
+   "secao": "#sobre",
+   "sessoes": 300
+  },
+  {
+   "secao": "#cases",
+   "sessoes": 250
+  },
+  {
+   "secao": "#empresas",
+   "sessoes": 170
+  },
+  {
+   "secao": "#raiox",
+   "sessoes": 90
+  },
+  {
+   "secao": "#contato",
+   "sessoes": 60
+  }
+ ],
+ "erros": [
+  {
+   "mensagem": "Script error.",
+   "arquivo": "assets/raiox.js",
+   "ocorrencias": 2,
+   "ultima": "2026-11-26T19:40:00Z"
+  }
+ ],
+ "conversoes": [
+  {
+   "convertido_em": "2026-11-26T10:15:00Z",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "dispositivo": "computador",
+   "origem": "Direto",
+   "usou_raiox": true,
+   "minutos": 11.0
+  },
+  {
+   "convertido_em": "2026-11-25T11:15:00Z",
+   "cidade": "Osasco",
+   "uf": "SP",
+   "dispositivo": "computador",
+   "origem": "Google",
+   "usou_raiox": false,
+   "minutos": 7.2
+  },
+  {
+   "convertido_em": "2026-11-24T12:15:00Z",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "dispositivo": "computador",
+   "origem": "Google",
+   "usou_raiox": true,
+   "minutos": 11.6
+  },
+  {
+   "convertido_em": "2026-11-23T13:15:00Z",
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "dispositivo": "computador",
+   "origem": "LinkedIn",
+   "usou_raiox": false,
+   "minutos": 6.8
+  },
+  {
+   "convertido_em": "2026-11-22T14:15:00Z",
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "dispositivo": "celular",
+   "origem": "Direto",
+   "usou_raiox": true,
+   "minutos": 3.9
+  },
+  {
+   "convertido_em": "2026-11-21T15:15:00Z",
+   "cidade": "Porto Alegre",
+   "uf": "RS",
+   "dispositivo": "celular",
+   "origem": "Google",
+   "usou_raiox": false,
+   "minutos": 3.8
+  },
+  {
+   "convertido_em": "2026-11-20T16:15:00Z",
+   "cidade": "Brasília",
+   "uf": "DF",
+   "dispositivo": "computador",
+   "origem": "Direto",
+   "usou_raiox": true,
+   "minutos": 3.8
+  },
+  {
+   "convertido_em": "2026-11-19T17:15:00Z",
+   "cidade": "Recife",
+   "uf": "PE",
+   "dispositivo": "computador",
+   "origem": "Direto",
+   "usou_raiox": false,
+   "minutos": 13.2
+  }
+ ],
+ "recentes": [
+  {
+   "inicio": "2026-11-27T13:00:00Z",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "dispositivo": "celular",
+   "navegador": "Edge",
+   "origem": "Direto",
+   "duracao_seg": 29,
+   "secoes_vistas": 1,
+   "cliques": 1,
+   "scroll_max_pct": 77,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T13:07:00Z",
+   "cidade": "Osasco",
+   "uf": "SP",
+   "dispositivo": "celular",
+   "navegador": "Chrome",
+   "origem": "Google",
+   "duracao_seg": 265,
+   "secoes_vistas": 4,
+   "cliques": 4,
+   "scroll_max_pct": 74,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T13:14:00Z",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "WhatsApp",
+   "duracao_seg": 142,
+   "secoes_vistas": 1,
+   "cliques": 5,
+   "scroll_max_pct": 68,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T12:21:00Z",
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "Direto",
+   "duracao_seg": 552,
+   "secoes_vistas": 3,
+   "cliques": 8,
+   "scroll_max_pct": 75,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T12:28:00Z",
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "dispositivo": "celular",
+   "navegador": "Edge",
+   "origem": "Google",
+   "duracao_seg": 161,
+   "secoes_vistas": 3,
+   "cliques": 2,
+   "scroll_max_pct": 70,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T12:35:00Z",
+   "cidade": "Porto Alegre",
+   "uf": "RS",
+   "dispositivo": "celular",
+   "navegador": "Safari",
+   "origem": "WhatsApp",
+   "duracao_seg": 116,
+   "secoes_vistas": 1,
+   "cliques": 3,
+   "scroll_max_pct": 34,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T11:42:00Z",
+   "cidade": "Brasília",
+   "uf": "DF",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "Google",
+   "duracao_seg": 72,
+   "secoes_vistas": 8,
+   "cliques": 5,
+   "scroll_max_pct": 88,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T11:49:00Z",
+   "cidade": "Recife",
+   "uf": "PE",
+   "dispositivo": "celular",
+   "navegador": "Edge",
+   "origem": "LinkedIn",
+   "duracao_seg": 471,
+   "secoes_vistas": 8,
+   "cliques": 8,
+   "scroll_max_pct": 41,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T11:56:00Z",
+   "cidade": "Salvador",
+   "uf": "BA",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "Direto",
+   "duracao_seg": 466,
+   "secoes_vistas": 3,
+   "cliques": 6,
+   "scroll_max_pct": 25,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T10:03:00Z",
+   "cidade": "Campinas",
+   "uf": "SP",
+   "dispositivo": "celular",
+   "navegador": "Safari",
+   "origem": "Google",
+   "duracao_seg": 225,
+   "secoes_vistas": 5,
+   "cliques": 1,
+   "scroll_max_pct": 29,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T10:10:00Z",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "dispositivo": "computador",
+   "navegador": "Chrome",
+   "origem": "LinkedIn",
+   "duracao_seg": 148,
+   "secoes_vistas": 8,
+   "cliques": 3,
+   "scroll_max_pct": 22,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T10:17:00Z",
+   "cidade": "Osasco",
+   "uf": "SP",
+   "dispositivo": "celular",
+   "navegador": "Chrome",
+   "origem": "WhatsApp",
+   "duracao_seg": 535,
+   "secoes_vistas": 7,
+   "cliques": 5,
+   "scroll_max_pct": 63,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T09:24:00Z",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "dispositivo": "computador",
+   "navegador": "Chrome",
+   "origem": "LinkedIn",
+   "duracao_seg": 575,
+   "secoes_vistas": 8,
+   "cliques": 7,
+   "scroll_max_pct": 100,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T09:31:00Z",
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "Google",
+   "duracao_seg": 123,
+   "secoes_vistas": 4,
+   "cliques": 1,
+   "scroll_max_pct": 20,
+   "usou_raiox": false,
+   "converteu": true
+  },
+  {
+   "inicio": "2026-11-27T09:38:00Z",
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "dispositivo": "celular",
+   "navegador": "Safari",
+   "origem": "Direto",
+   "duracao_seg": 440,
+   "secoes_vistas": 5,
+   "cliques": 6,
+   "scroll_max_pct": 29,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T08:45:00Z",
+   "cidade": "Porto Alegre",
+   "uf": "RS",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "LinkedIn",
+   "duracao_seg": 99,
+   "secoes_vistas": 5,
+   "cliques": 0,
+   "scroll_max_pct": 98,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T08:52:00Z",
+   "cidade": "Brasília",
+   "uf": "DF",
+   "dispositivo": "computador",
+   "navegador": "Chrome",
+   "origem": "Google",
+   "duracao_seg": 274,
+   "secoes_vistas": 2,
+   "cliques": 9,
+   "scroll_max_pct": 38,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T08:59:00Z",
+   "cidade": "Recife",
+   "uf": "PE",
+   "dispositivo": "computador",
+   "navegador": "Chrome",
+   "origem": "LinkedIn",
+   "duracao_seg": 574,
+   "secoes_vistas": 7,
+   "cliques": 4,
+   "scroll_max_pct": 89,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T07:06:00Z",
+   "cidade": "Salvador",
+   "uf": "BA",
+   "dispositivo": "celular",
+   "navegador": "Chrome",
+   "origem": "Direto",
+   "duracao_seg": 276,
+   "secoes_vistas": 1,
+   "cliques": 2,
+   "scroll_max_pct": 35,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T07:13:00Z",
+   "cidade": "Campinas",
+   "uf": "SP",
+   "dispositivo": "celular",
+   "navegador": "Safari",
+   "origem": "WhatsApp",
+   "duracao_seg": 520,
+   "secoes_vistas": 3,
+   "cliques": 4,
+   "scroll_max_pct": 54,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T07:20:00Z",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "dispositivo": "celular",
+   "navegador": "Chrome",
+   "origem": "Google",
+   "duracao_seg": 525,
+   "secoes_vistas": 4,
+   "cliques": 8,
+   "scroll_max_pct": 70,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T06:27:00Z",
+   "cidade": "Osasco",
+   "uf": "SP",
+   "dispositivo": "computador",
+   "navegador": "Edge",
+   "origem": "WhatsApp",
+   "duracao_seg": 567,
+   "secoes_vistas": 7,
+   "cliques": 8,
+   "scroll_max_pct": 49,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T06:34:00Z",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "dispositivo": "computador",
+   "navegador": "Chrome",
+   "origem": "Direto",
+   "duracao_seg": 422,
+   "secoes_vistas": 6,
+   "cliques": 0,
+   "scroll_max_pct": 26,
+   "usou_raiox": true,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T06:41:00Z",
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "dispositivo": "computador",
+   "navegador": "Safari",
+   "origem": "Direto",
+   "duracao_seg": 64,
+   "secoes_vistas": 2,
+   "cliques": 6,
+   "scroll_max_pct": 74,
+   "usou_raiox": false,
+   "converteu": false
+  },
+  {
+   "inicio": "2026-11-27T05:48:00Z",
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "dispositivo": "celular",
+   "navegador": "Edge",
+   "origem": "LinkedIn",
+   "duracao_seg": 54,
+   "secoes_vistas": 8,
+   "cliques": 2,
+   "scroll_max_pct": 30,
+   "usou_raiox": false,
+   "converteu": true
+  }
+ ]
+}

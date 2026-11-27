@@ -1,0 +1,45 @@
+# 🦉 Dashboard de telemetria — skydatasolution.com.br
+
+Painel com os principais indicadores do site da Sky Data Solution, feito em **Python** (função da Vercel) lendo a telemetria gravada no **Supabase** (projeto BD_SKYDATASOLUCTION).
+
+## O que mostra
+
+- **Cards:** visitas, visitantes únicos, tempo médio, tempo ativo, rejeição, rolagem média, uso do Raio-X, diagnósticos enviados, taxa de conversão, % celular, cidades alcançadas e % de aceite de cookies — todos com a variação contra o período anterior.
+- **Gráficos:** visitas por dia, funil até o diagnóstico, origem das visitas, aparelhos, navegadores, seções mais vistas, onde as pessoas saem, mapa das cidades e mapa de calor dia × hora.
+- **Tabelas:** cliques, diagnósticos enviados, visitas recentes e erros de JavaScript.
+- Filtro de 7, 30, 90 dias ou 12 meses e atualização automática a cada 60 segundos.
+
+## Como funciona
+
+```
+navegador ──► /api/index.py (Vercel, Python) ──► Supabase RPC painel_resumo(p_dias) ──► tabelas telemetria_*
+```
+
+A chave do Supabase fica só no servidor; o navegador nunca a vê. O painel é protegido por senha (cookie assinado, 7 dias).
+
+## Configuração na Vercel
+
+Em **Project Settings → Environment Variables**:
+
+| Variável | Obrigatória | O que é |
+|---|---|---|
+| `SUPABASE_SERVICE_ROLE_KEY` | sim | Supabase → Project Settings → API → `service_role` |
+| `DASHBOARD_SENHA` | sim | senha para entrar no painel |
+| `SUPABASE_URL` | não | padrão: `https://qggvnsoxkjqwsxpfutyi.supabase.co` |
+
+Depois de salvar, faça um **Redeploy**.
+
+## Testar no computador
+
+```bash
+PAINEL_EXEMPLO=1 DASHBOARD_SENHA=teste vercel dev
+```
+
+Com `PAINEL_EXEMPLO=1` o painel usa os números fictícios de `painel/exemplo.json`.
+
+## Arquivos
+
+- `api/index.py` — rotas, login e busca dos dados
+- `painel/painel.html` — o dashboard (Chart.js + Leaflet)
+- `painel/login.html` — tela de senha
+- `vercel.json` — manda todas as rotas para a função Python

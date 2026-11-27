@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Entrar · Telemetria Sky Data</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 600px at 20% 0%,rgba(0,180,216,.16),transparent 60%),#06090f;color:#e8f4ff;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;padding:16px}
+form{width:100%;max-width:380px;background:#0d1320;border:1px solid rgba(0,180,216,.3);border-radius:18px;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+h1{margin:6px 0 4px;font-size:1.35rem}p{margin:0 0 20px;color:#8ea2b8;font-size:.9rem}
+.ico{font-size:2.2rem}label{display:block;font-size:.8rem;color:#8ea2b8;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#0a0f19;color:#fff;font:inherit;outline:none}
+input:focus{border-color:#00b4d8;box-shadow:0 0 0 3px rgba(0,180,216,.2)}
+button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:12px;background:#00b4d8;color:#031018;font:inherit;font-weight:700;cursor:pointer}
+.erro{margin-top:14px;color:#ff8a8a;font-size:.86rem;min-height:1em}
+</style></head><body>
+<form method="post" action="/entrar">
+  <div class="ico">🦉</div>
+  <h1>Telemetria do site</h1>
+  <p>skydatasolution.com.br · acesso restrito</p>
+  <label for="senha">Senha</label>
+  <input id="senha" name="senha" type="password" autocomplete="current-password" required autofocus>
+  <button type="submit">Entrar</button>
+  <div class="erro" role="alert">{{ERRO}}</div>
+</form>
+</body></html>

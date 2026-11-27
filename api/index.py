@@ -1,0 +1,132 @@
+"""Dashboard de telemetria do site skydatasolution.com.br.
+
+Função Python da Vercel. Rotas (todas passam por aqui pelo vercel.json):
+  GET  /              painel (pede a senha se não estiver logado)
+  GET  /api/dados     JSON com os números (?dias=7|30|90|365), usado na atualização automática
+  POST /entrar        confere a senha e grava o cookie de sessão
+  GET  /sair          apaga o cookie
+
+Variáveis de ambiente (configurar no projeto da Vercel):
+  SUPABASE_SERVICE_ROLE_KEY  chave service_role do Supabase (Project Settings → API) — obrigatória
+  DASHBOARD_SENHA            senha para entrar no painel — obrigatória
+  SUPABASE_URL               opcional; padrão = projeto BD_SKYDATASOLUCTION
+"""
+import hashlib
+import hmac
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler
+
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "painel")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://qggvnsoxkjqwsxpfutyi.supabase.co").rstrip("/")
+COOKIE = "painel_sky"
+PERIODOS = (7, 30, 90, 365)
+
+
+def _senha():
+    return os.environ.get("DASHBOARD_SENHA", "")
+
+
+def _token():
+    # o cookie guarda só uma assinatura derivada da senha, nunca a senha
+    return hmac.new(_senha().encode(), b"painel-sky-v1", hashlib.sha256).hexdigest()
+
+
+def _ler(nome):
+    with open(os.path.join(RAIZ, nome), encoding="utf-8") as f:
+        return f.read()
+
+
+def buscar_dados(dias):
+    """Chama a função painel_resumo no Supabase (ou lê o exemplo local em modo de teste)."""
+    if os.environ.get("PAINEL_EXEMPLO") == "1":
+        return json.loads(_ler("exemplo.json"))
+    chave = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not chave:
+        raise RuntimeError("Falta configurar SUPABASE_SERVICE_ROLE_KEY nas variáveis de ambiente da Vercel.")
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/rpc/painel_resumo",
+        data=json.dumps({"p_dias": dias}).encode(),
+        headers={"apikey": chave, "Authorization": f"Bearer {chave}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Supabase respondeu {e.code}: {e.read().decode()[:200]}")
+
+
+class handler(BaseHTTPRequestHandler):
+    # ── utilidades ──
+    def _enviar(self, codigo, corpo, tipo="text/html; charset=utf-8", extra=None):
+        dados = corpo.encode() if isinstance(corpo, str) else corpo
+        self.send_response(codigo)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(dados)))
+        self.end_headers()
+        self.wfile.write(dados)
+
+    def _logado(self):
+        if not _senha():
+            return False
+        for parte in self.headers.get("Cookie", "").split(";"):
+            k, _, v = parte.strip().partition("=")
+            if k == COOKIE and hmac.compare_digest(v, _token()):
+                return True
+        return False
+
+    def _login(self, erro=""):
+        aviso = "" if _senha() else "Falta configurar DASHBOARD_SENHA nas variáveis de ambiente da Vercel."
+        html = _ler("login.html").replace("{{ERRO}}", erro or aviso)
+        self._enviar(401 if erro else 200, html)
+
+    def _dias(self, query):
+        try:
+            d = int(urllib.parse.parse_qs(query).get("dias", ["30"])[0])
+        except ValueError:
+            d = 30
+        return d if d in PERIODOS else 30
+
+    # ── rotas ──
+    def do_GET(self):
+        url = urllib.parse.urlparse(self.path)
+        caminho = url.path.rstrip("/") or "/"
+        if caminho == "/sair":
+            return self._enviar(303, "", extra={"Location": "/", "Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"})
+        if caminho in ("/favicon.ico", "/robots.txt"):
+            return self._enviar(200, "User-agent: *\nDisallow: /\n", "text/plain")
+        if not self._logado():
+            if caminho == "/api/dados":
+                return self._enviar(401, json.dumps({"erro": "não autorizado"}), "application/json")
+            return self._login()
+        dias = self._dias(url.query)
+        try:
+            dados = buscar_dados(dias)
+            erro = ""
+        except Exception as e:  # mostra o problema no painel em vez de uma página em branco
+            dados, erro = {"dias": dias}, str(e)
+        if caminho == "/api/dados":
+            return self._enviar(200 if not erro else 502, json.dumps({"dados": dados, "erro": erro}, default=str), "application/json")
+        corpo = json.dumps({"dados": dados, "erro": erro}, default=str).replace("</", "<\\/")
+        return self._enviar(200, _ler("painel.html").replace("/*__DADOS__*/null", corpo))
+
+    def do_POST(self):
+        caminho = urllib.parse.urlparse(self.path).path.rstrip("/")
+        if caminho != "/entrar":
+            return self._enviar(404, "não encontrado", "text/plain")
+        tam = min(int(self.headers.get("Content-Length") or 0), 2000)
+        campos = urllib.parse.parse_qs(self.rfile.read(tam).decode(errors="ignore"))
+        senha = campos.get("senha", [""])[0]
+        if _senha() and hmac.compare_digest(senha.encode(), _senha().encode()):
+            return self._enviar(303, "", extra={"Location": "/", "Set-Cookie": f"{COOKIE}={_token()}; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax"})
+        return self._login("Senha incorreta.")

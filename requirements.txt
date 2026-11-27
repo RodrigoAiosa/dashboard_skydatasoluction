@@ -1,0 +1,1 @@
+# sem dependências externas: o painel usa só a biblioteca padrão do Python
