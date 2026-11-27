@@ -38,7 +38,16 @@ main{display:grid;gap:18px;padding:20px 0 40px}
 .card h2 span{font-size:.74rem;color:var(--mut);font-weight:400}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
 .alt{position:relative;height:280px}.alt-s{position:relative;height:230px}
-#mapa{height:340px;border-radius:12px;overflow:hidden;background:#0a0f19}
+#mapa{height:380px;border-radius:12px;overflow:hidden;background:#0a0f19}
+.tiles-escuro{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.leaflet-control-layers,.leaflet-bar a,.mapa-btn{background-color:#0d1320!important;color:#e8f4ff!important;border-color:rgba(255,255,255,.15)!important}
+.leaflet-control-layers-toggle{background-image:none!important;width:auto!important;height:auto!important;padding:6px 10px;text-decoration:none;color:#e8f4ff!important;font:600 12px 'Segoe UI',system-ui,sans-serif}
+.leaflet-control-layers-toggle::after{content:'🗺️ Tipo de mapa'}
+.leaflet-control-layers-expanded{padding:8px 10px;font:12px 'Segoe UI',system-ui,sans-serif}
+.mapa-btn{display:block;padding:5px 9px;font:600 12px 'Segoe UI',system-ui,sans-serif;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:6px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1320;color:#e8f4ff;border:1px solid rgba(0,180,216,.4)}
+.leaflet-popup-content{font:13px/1.5 'Segoe UI',system-ui,sans-serif}.leaflet-container a.leaflet-popup-close-button{color:#9fb3c8}
+.leaflet-control-attribution{background:rgba(13,19,32,.8)!important;color:#7f93a8!important}.leaflet-control-attribution a{color:#48cae4!important}
 table{width:100%;border-collapse:collapse;font-size:.84rem}
 th{text-align:left;color:var(--mut);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:1px solid var(--borda);white-space:nowrap}
 td{padding:8px 8px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--txt2);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
@@ -120,7 +129,7 @@ Chart.defaults.color = "#9fb3c8"; Chart.defaults.font.family = '"Segoe UI",syste
 Chart.defaults.plugins.tooltip.backgroundColor = "rgba(13,19,32,.95)"; Chart.defaults.plugins.tooltip.borderColor = "rgba(0,180,216,.4)"; Chart.defaults.plugins.tooltip.borderWidth = 1;
 const graficos = {};
 function grafico(id, cfg) { if (graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
-let dias = +(new URLSearchParams(location.search).get("dias")) || 30, mapa, camada;
+let dias = +(new URLSearchParams(location.search).get("dias")) || 30, mapa, camada, mapaEnquadrado = false, enquadrar = () => {};
 
 function variacao(a, b, inverso) {
   if (a == null || b == null || !b) return `<span class="var nd">sem base anterior</span>`;
@@ -189,14 +198,31 @@ function tabela(id, colunas, linhas, vazio) {
 function desenharMapa(D) {
   const pts = (D.locais || []).filter(x => x.lat != null && x.lon != null);
   if (!mapa) {
-    mapa = L.map("mapa", { scrollWheelZoom: false, attributionControl: true }).setView([-15.8, -50], 4);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 18, attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(mapa);
+    mapa = L.map("mapa", { scrollWheelZoom: false, attributionControl: true, zoomSnap: .5 }).setView([-15.8, -50], 4);
+    const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+    const escuro = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "tiles-escuro", attribution: osm });
+    const claro = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: osm });
+    const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imagens &copy; Esri" });
+    escuro.addTo(mapa);
+    L.control.layers({ "Escuro": escuro, "Claro": claro, "Satélite": satelite }, null, { position: "topright" }).addTo(mapa);
+    L.control.scale({ imperial: false }).addTo(mapa);
+    // rolagem do mouse dá zoom só depois de clicar no mapa (não atrapalha a rolagem da página)
+    mapa.on("click", () => mapa.scrollWheelZoom.enable());
+    mapa.on("mouseout", () => mapa.scrollWheelZoom.disable());
+    const Ver = L.Control.extend({ options: { position: "topleft" }, onAdd() {
+      const b = L.DomUtil.create("a", "mapa-btn"); b.textContent = "⤢ Ver todas"; b.title = "Enquadrar todas as cidades"; b.href = "#";
+      L.DomEvent.on(b, "click", e => { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); enquadrar(); });
+      return b; } });
+    new Ver().addTo(mapa);
   }
   if (camada) camada.remove();
   const mx = Math.max(1, ...pts.map(p => p.sessoes));
   camada = L.layerGroup(pts.map(p => L.circleMarker([p.lat, p.lon], { radius: 6 + 18 * Math.sqrt(p.sessoes / mx), color: p.conversoes ? "#4ade80" : "#00b4d8", fillColor: p.conversoes ? "#4ade80" : "#00b4d8", fillOpacity: .45, weight: 1.5 })
-    .bindTooltip(`<b>${esc(p.cidade)}${p.uf ? " · " + esc(p.uf) : ""}</b><br>${nf(p.sessoes)} visita(s)${p.conversoes ? `<br>${nf(p.conversoes)} diagnóstico(s)` : ""}`))).addTo(mapa);
-  if (pts.length) mapa.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(.3), { maxZoom: 7 });
+    .bindTooltip(`<b>${esc(p.cidade)}${p.uf ? " · " + esc(p.uf) : ""}</b><br>${nf(p.sessoes)} visita(s)${p.conversoes ? `<br>${nf(p.conversoes)} diagnóstico(s)` : ""}`)
+    .bindPopup(`<b>${esc(p.cidade)}${p.uf ? " · " + esc(p.uf) : ""}</b><br>Visitas: <b>${nf(p.sessoes)}</b><br>Diagnósticos: <b>${nf(p.conversoes || 0)}</b><br><small style="color:#7f93a8">${nf(p.lat, 3)}, ${nf(p.lon, 3)}</small>`)
+    .on("click", e => mapa.flyTo(e.latlng, Math.max(mapa.getZoom(), 10), { duration: .8 })))).addTo(mapa);
+  enquadrar = () => pts.length ? mapa.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(.3), { maxZoom: 9, duration: .8 }) : mapa.setView([-15.8, -50], 4);
+  if (!mapaEnquadrado) { if (pts.length) mapa.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(.3), { maxZoom: 9 }); mapaEnquadrado = true; }
   setTimeout(() => mapa.invalidateSize(), 100);
 }
 function desenhar(pacote) {
@@ -226,7 +252,7 @@ async function carregar() {
   catch (e) { desenhar({ erro: "Não consegui atualizar: " + e.message }); }
   finally { b.disabled = false; }
 }
-document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
+document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; mapaEnquadrado = false; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
 document.getElementById("btAtualizar").addEventListener("click", carregar);
 setInterval(() => { if (!document.hidden) carregar(); }, 60000);
 if (INICIAL && (INICIAL.dados || {}).dias == dias) desenhar(INICIAL); else carregar();
