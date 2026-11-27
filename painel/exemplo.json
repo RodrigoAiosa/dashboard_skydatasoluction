@@ -14,7 +14,17 @@
   "conversoes": 31,
   "conversao_pct": 1.81,
   "mobile": 960,
-  "aceite_pct": 72.4
+  "aceite_pct": 72.4,
+  "contatos": 74,
+  "contatos_pct": 4.3,
+  "contatos_whatsapp": 41,
+  "contatos_agenda": 12,
+  "contatos_diagnostico": 31,
+  "visitantes_com_aceite": 990,
+  "recorrentes": 208,
+  "novos": 782,
+  "retorno_pct": 21.0,
+  "dias_ate_voltar": 3.4
  },
  "kpis_anterior": {
   "sessoes": 1475,
@@ -25,7 +35,10 @@
   "rejeicao_pct": 44.0,
   "sessoes_raiox": 61,
   "conversoes": 25,
-  "conversao_pct": 1.6
+  "conversao_pct": 1.6,
+  "contatos": 58,
+  "contatos_pct": 3.9,
+  "retorno_pct": 18.5
  },
  "serie": [
   {
@@ -213,32 +226,38 @@
   {
    "origem": "Google",
    "sessoes": 820,
-   "conversoes": 18
+   "conversoes": 18,
+   "contatos": 30
   },
   {
    "origem": "Direto",
    "sessoes": 410,
-   "conversoes": 9
+   "conversoes": 9,
+   "contatos": 14
   },
   {
    "origem": "LinkedIn",
    "sessoes": 330,
-   "conversoes": 11
+   "conversoes": 11,
+   "contatos": 19
   },
   {
    "origem": "WhatsApp",
    "sessoes": 160,
-   "conversoes": 6
+   "conversoes": 6,
+   "contatos": 9
   },
   {
    "origem": "Instagram",
    "sessoes": 72,
-   "conversoes": 1
+   "conversoes": 1,
+   "contatos": 2
   },
   {
    "origem": "Outros sites",
    "sessoes": 40,
-   "conversoes": 0
+   "conversoes": 0,
+   "contatos": 0
   }
  ],
  "dispositivo": [
@@ -1822,35 +1841,40 @@
    "meio": "referencia",
    "campanha": null,
    "sessoes": 820,
-   "conversoes": 18
+   "conversoes": 18,
+   "contatos": 30
   },
   {
    "origem": "Direto",
    "meio": "(nenhum)",
    "campanha": null,
    "sessoes": 410,
-   "conversoes": 9
+   "conversoes": 9,
+   "contatos": 14
   },
   {
    "origem": "LinkedIn",
    "meio": "post",
    "campanha": "raiox",
    "sessoes": 210,
-   "conversoes": 7
+   "conversoes": 7,
+   "contatos": 12
   },
   {
    "origem": "LinkedIn",
    "meio": "perfil",
    "campanha": "botao_perfil",
    "sessoes": 120,
-   "conversoes": 4
+   "conversoes": 4,
+   "contatos": 7
   },
   {
    "origem": "WhatsApp",
    "meio": "link marcado",
    "campanha": null,
    "sessoes": 160,
-   "conversoes": 6
+   "conversoes": 6,
+   "contatos": 9
   }
  ],
  "acessos": [

@@ -26,10 +26,11 @@ header{position:sticky;top:0;z-index:1000;background:rgba(6,9,15,.86);backdrop-f
 main{display:grid;gap:18px}
 main.wrap{padding-top:22px;padding-bottom:40px}
 .erro{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#fecdd3;padding:12px 16px;border-radius:12px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
 .kpi{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--borda);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;min-width:0}
 .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--ac));opacity:.14;filter:blur(20px)}
 .kpi small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+.kpi .sub{display:block;font-size:.74rem;color:var(--mut);margin-top:2px}
 .kpi b{display:block;font-size:1.75rem;line-height:1.2;margin:6px 0 2px;font-variant-numeric:tabular-nums}
 .var{font-size:.78rem;font-weight:600}.var.up{color:var(--ok)}.var.down{color:var(--ruim)}.var.nd{color:var(--mut);font-weight:400}
 .grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
@@ -111,8 +112,8 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <section class="card c8"><h2>Visitas por dia <span>visitas, visitantes e diagnósticos enviados</span></h2><div class="alt"><canvas id="gSerie"></canvas></div></section>
     <section class="card c4"><h2>Funil até o diagnóstico <span>visitas do período</span></h2><div class="funil" id="funil"></div></section>
 
-    <section class="card c5"><h2>De onde vêm as visitas</h2><div class="alt"><canvas id="gOrigem"></canvas></div></section>
-    <section class="card c7"><h2>Origem × meio × campanha <span>visitas por link</span></h2><div class="rolar" style="max-height:360px"><table id="tCamp"></table></div></section>
+    <section class="card c5"><h2>De onde vêm as visitas <span>visitas e contatos por canal</span></h2><div class="alt"><canvas id="gOrigem"></canvas></div></section>
+    <section class="card c7"><h2>Conversão por origem <span>origem × meio × campanha</span></h2><div class="rolar" style="max-height:360px"><table id="tCamp"></table></div></section>
 
     <section class="card c6"><h2>Aparelhos</h2><div class="alt-s"><canvas id="gDisp"></canvas></div></section>
     <section class="card c6"><h2>Navegadores</h2><div class="alt-s"><canvas id="gNav"></canvas></div></section>
@@ -166,6 +167,9 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>🎯 Taxa de conversão</td><td>Diagnósticos enviados ÷ visitas × 100.</td></tr>
       <tr><td>📱 Visitas no celular</td><td>% das visitas feitas em celular (o número embaixo é a quantidade).</td></tr>
       <tr><td>📍 Cidades alcançadas</td><td>Cidades diferentes de onde vieram visitas (só de quem aceitou os cookies) e quantos estados.</td></tr>
+      <tr><td>💬 Contatos gerados</td><td>Visitas em que a pessoa fez pelo menos um contato: clicou num link do WhatsApp, abriu a agenda (Google Agenda, e-mail ou telefone) ou enviou o diagnóstico. Embaixo: % das visitas e quantos de cada tipo. É o principal indicador de interesse comercial.</td></tr>
+      <tr><td>🔁 Visitantes que voltam</td><td>% dos visitantes do período (que aceitaram os cookies) que já entraram no site em pelo menos dois dias diferentes, e em quantos dias, em média, voltam. Só conta quem aceitou os cookies, porque sem o aceite não dá para reconhecer a mesma pessoa em outro dia.</td></tr>
+      <tr><td>🏆 Canal que mais converte</td><td>A origem com a maior taxa de contato (contatos ÷ visitas) no período, com os números ao lado. Aparece "—" enquanto nenhum canal gerou contato.</td></tr>
       <tr><td>🍪 Aceitaram cookies</td><td>% das visitas em que a pessoa clicou em "Aceitar" no aviso. Mostra quanto dos dados de cidade é confiável.</td></tr>
     </tbody></table>
   </section>
@@ -174,8 +178,8 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <table><tbody>
       <tr><td>Visitas por dia</td><td>Linha azul = visitas, linha roxa tracejada = visitantes, barras verdes = diagnósticos enviados (escala da direita). Passe o mouse para ver os números do dia.</td></tr>
       <tr><td>Funil até o diagnóstico</td><td>Quantas visitas passaram por cada etapa: viram alguma seção → chegaram no Contato → começaram o diagnóstico → responderam as perguntas → enviaram. O % é sobre o total de visitas. A maior queda mostra onde melhorar.</td></tr>
-      <tr><td>De onde vêm as visitas</td><td>Origem de cada visita: Direto, Google, LinkedIn, WhatsApp, Instagram, Facebook, YouTube, IA (ChatGPT e outros), E-mail, Outros sites. Vem do link marcado (<b>?utm_source=</b>), do site anterior ou do app usado. WhatsApp e apps sem link marcado costumam aparecer como Direto.</td></tr>
-      <tr><td>Origem × meio × campanha</td><td>Visitas e diagnósticos agrupados por origem, meio e campanha do link. Mostra qual link trouxe mais gente, por exemplo LinkedIn · perfil · botao_perfil.</td></tr>
+      <tr><td>De onde vêm as visitas</td><td>Barras azuis = visitas, verdes = contatos gerados por canal; passe o mouse para ver a taxa de contato e os diagnósticos. Origem de cada visita: Direto, Google, LinkedIn, WhatsApp, Instagram, Facebook, YouTube, IA (ChatGPT e outros), E-mail, Outros sites. Vem do link marcado (<b>?utm_source=</b>), do site anterior ou do app usado. WhatsApp e apps sem link marcado costumam aparecer como Direto.</td></tr>
+      <tr><td>Conversão por origem</td><td>Visitas, contatos, % de contato e diagnósticos por origem, meio e campanha do link (ex.: LinkedIn · perfil · botao_perfil). Mostra qual canal e qual link trazem clientes, não só tráfego.</td></tr>
       <tr><td>Acessos por origem</td><td>Os últimos 100 acessos do período, um por linha: quando, origem, meio, campanha, site anterior, página de entrada, cidade, aparelho e duração. Use o filtro "Origem" para ver só um canal. Meio "link marcado" = veio por link com ?utm_source; "referencia" = veio de outro site sem marcação; "(nenhum)" = acesso direto.</td></tr>
       <tr><td>Aparelhos e Navegadores</td><td>Divisão das visitas por tipo de aparelho (computador, celular, tablet) e por navegador.</td></tr>
       <tr><td>Seções mais vistas</td><td>% das visitas que chegaram a ver cada seção do site (Início, Sobre, Cases, Raio-X, Contato…).</td></tr>
@@ -224,6 +228,12 @@ function variacao(a, b, inverso) {
   const p = (a - b) / Math.abs(b) * 100, bom = inverso ? p <= 0 : p >= 0;
   return `<span class="var ${bom ? "up" : "down"}">${p >= 0 ? "▲ +" : "▼ "}${nf(p, 1)}%</span> <span class="var nd">vs período anterior</span>`;
 }
+function melhorCanal(D) {
+  const o = (D.origem || []).filter(x => x.sessoes > 0).map(x => ({ ...x, taxa: 100 * (x.contatos || 0) / x.sessoes }));
+  const top = o.filter(x => x.contatos > 0).sort((a, b) => b.taxa - a.taxa || b.contatos - a.contatos)[0];
+  return top ? ["🏆", "Canal que mais converte", esc(top.origem), `<span class="var nd">${nf(top.taxa, 1)}% das visitas viram contato (${nf(top.contatos)} de ${nf(top.sessoes)})</span>`, "#fbbf24"]
+             : ["🏆", "Canal que mais converte", "—", `<span class="var nd">nenhum contato no período ainda</span>`, "#fbbf24"];
+}
 function kpis(D) {
   const k = D.kpis || {}, a = D.kpis_anterior || {};
   const pct = (x, t) => t ? x / t * 100 : null;
@@ -239,6 +249,9 @@ function kpis(D) {
     ["🎯", "Taxa de conversão", k.conversao_pct == null ? "—" : nf(k.conversao_pct, 2) + "%", variacao(k.conversao_pct, a.conversao_pct), "#4ade80"],
     ["📱", "Visitas no celular", pct(k.mobile, k.sessoes) == null ? "—" : nf(pct(k.mobile, k.sessoes), 1) + "%", `<span class="var nd">${nf(k.mobile)} visitas</span>`, "#48cae4"],
     ["📍", "Cidades alcançadas", nf((D.locais || []).length), `<span class="var nd">${nf((D.estados || []).length)} estado(s)</span>`, "#00b4d8"],
+    ["💬", "Contatos gerados", nf(k.contatos), variacao(k.contatos, a.contatos) + `<span class="sub">${k.contatos_pct == null ? "—" : nf(k.contatos_pct, 1) + "% das visitas"} · ${nf(k.contatos_whatsapp)} WhatsApp · ${nf(k.contatos_agenda)} agenda · ${nf(k.contatos_diagnostico)} diagnóstico</span>`, "#4ade80"],
+    ["🔁", "Visitantes que voltam", k.retorno_pct == null ? "—" : nf(k.retorno_pct, 1) + "%", `<span class="var nd">${nf(k.recorrentes)} de ${nf(k.visitantes_com_aceite)} com aceite${k.dias_ate_voltar != null ? ` · voltam em ${nf(k.dias_ate_voltar, 1)} dia(s)` : ""}</span>`, "#a78bfa"],
+    melhorCanal(D),
     ["🍪", "Aceitaram cookies", k.aceite_pct == null ? "—" : nf(k.aceite_pct, 1) + "%", `<span class="var nd">das visitas</span>`, "#fbbf24"],
   ];
   document.getElementById("kpis").innerHTML = cards.map(([i, t, v, s, c]) => `<div class="kpi" style="--c:${c}"><small>${i} ${t}</small><b>${v}</b>${s}</div>`).join("");
@@ -330,7 +343,9 @@ function tabelaCidades(D) {
 document.getElementById("mMet").addEventListener("change", () => ultimo && desenharMapa(ultimo));
 const tagMeio = m => m === "(nenhum)" ? `<span style="color:var(--mut)">(nenhum)</span>` : esc(m);
 function tabelasOrigem(D) {
-  tabela("tCamp", [{ t: "Origem", f: l => esc(l.origem) }, { t: "Meio", f: l => tagMeio(l.meio) }, { t: "Campanha", f: l => esc(l.campanha || "—") }, { t: "Visitas", n: 1, f: l => nf(l.sessoes) }, { t: "Diagn.", n: 1, f: l => nf(l.conversoes) }], D.campanhas, "Sem visitas no período");
+  const pctC = l => l.sessoes ? nf(100 * (l.contatos || 0) / l.sessoes, 1) + "%" : "—";
+  tabela("tCamp", [{ t: "Origem", f: l => esc(l.origem) }, { t: "Meio", f: l => tagMeio(l.meio) }, { t: "Campanha", f: l => esc(l.campanha || "—") }, { t: "Visitas", n: 1, f: l => nf(l.sessoes) },
+    { t: "Contatos", n: 1, f: l => nf(l.contatos || 0) }, { t: "% contato", n: 1, f: pctC }, { t: "Diagn.", n: 1, f: l => nf(l.conversoes) }], D.campanhas, "Sem visitas no período");
   const sel = document.getElementById("fOrig"), atual = sel.value;
   const origens = [...new Set((D.acessos || []).map(a => a.origem))].sort();
   sel.innerHTML = `<option value="">Todas</option>` + origens.map(o => `<option${o === atual ? " selected" : ""}>${esc(o)}</option>`).join("");
@@ -349,7 +364,13 @@ function desenhar(pacote) {
   if (!erro && D.exemplo) { e.hidden = false; e.textContent = "ℹ️ Modo de teste: estes números são fictícios (PAINEL_EXEMPLO=1)."; }
   if (erro) return;
   kpis(D); serie(D); funil(D); calor(D); raiox(D);
-  const o = D.origem || []; barras("gOrigem", o.map(x => x.origem), o.map(x => x.sessoes), "#00b4d8");
+  const o = D.origem || [];
+  grafico("gOrigem", { type: "bar", data: { labels: o.map(x => x.origem), datasets: [
+      { label: "Visitas", data: o.map(x => x.sessoes), backgroundColor: "#00b4d8", borderRadius: 6, maxBarThickness: 22 },
+      { label: "Contatos", data: o.map(x => x.contatos || 0), backgroundColor: "#4ade80", borderRadius: 6, maxBarThickness: 22 } ] },
+    options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
+      tooltip: { callbacks: { footer: it => { const x = o[it[0].dataIndex]; return `Taxa de contato: ${x.sessoes ? nf(100 * (x.contatos || 0) / x.sessoes, 1) : "0"}%\nDiagnósticos: ${nf(x.conversoes || 0)}`; } } } },
+      scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } } } });
   rosca("gDisp", D.dispositivo || []); rosca("gNav", D.navegador || []);
   const s = (D.secoes || []).slice(0, 12); barras("gSecoes", s.map(x => sec(x.secao)), s.map(x => x.pct), "#48cae4", "%");
   const sa = D.saida || []; barras("gSaida", sa.map(x => sec(x.secao)), sa.map(x => x.sessoes), "#fb7185");
