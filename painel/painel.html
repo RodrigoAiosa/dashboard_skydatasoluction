@@ -9,6 +9,7 @@
 <style>
 :root{--bg:#06090f;--card:#0d1320;--card2:#111a2b;--borda:rgba(255,255,255,.08);--txt:#e8f4ff;--txt2:#b6c6d8;--mut:#7f93a8;--ac:#00b4d8;--ac2:#48cae4;--ok:#4ade80;--ruim:#fb7185;--am:#fbbf24;--rx:#a78bfa;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:radial-gradient(1100px 700px at 10% -10%,rgba(0,180,216,.13),transparent 60%),var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh}
 .wrap{max-width:1440px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;z-index:1000;background:rgba(6,9,15,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--borda)}
@@ -68,6 +69,20 @@ tbody tr:hover{background:rgba(0,180,216,.05)}
 .raiox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .raiox div{background:var(--card2);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
 .raiox small{display:block;color:var(--mut);font-size:.72rem}.raiox b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.abas{display:flex;gap:4px;padding:0 0 12px}
+.abas button{background:none;border:0;border-bottom:2px solid transparent;color:var(--txt2);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.abas button.on{color:var(--txt);border-bottom-color:var(--ac)}
+.sum{display:grid;gap:18px;max-width:1100px}
+.sum .card h2{font-size:1.05rem;margin-bottom:10px}
+.sum p{margin:0 0 10px;color:var(--txt2);overflow-wrap:anywhere}.sum td,.comp div{overflow-wrap:anywhere}.sum p:last-child{margin-bottom:0}
+.sum b{color:var(--txt)}
+.sum table td{white-space:normal;max-width:none;vertical-align:top;line-height:1.5}
+.sum table td:first-child{color:var(--txt);font-weight:600;width:28%}
+.destaque{background:rgba(0,180,216,.08);border:1px solid rgba(0,180,216,.3);border-radius:12px;padding:12px 14px}
+.comp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.comp div{background:var(--card2);border:1px solid var(--borda);border-radius:12px;padding:12px 14px}
+.comp strong{display:block;font-size:1rem;margin-bottom:4px}
+@media (max-width:640px){.comp{grid-template-columns:1fr}.sum table td:first-child{width:38%}}
 footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
 @media (max-width:640px){.wrap{padding:0 12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi b{font-size:1.4rem}.raiox{grid-template-columns:repeat(2,minmax(0,1fr))}.calor{font-size:.55rem;gap:2px}.funil div{grid-template-columns:minmax(0,7rem) minmax(0,1fr) 3.6rem}}
@@ -84,9 +99,10 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <span class="atual" id="atual"></span>
     <a class="btn" href="/sair">Sair</a>
   </div>
-</div></header>
+</div>
+<nav class="wrap abas" role="tablist"><button class="on" data-aba="painel" role="tab">📊 Painel</button><button data-aba="sumario" role="tab">📖 Sumário</button></nav></header>
 
-<main class="wrap">
+<main class="wrap" id="abaPainel">
   <div class="erro" id="erro" hidden></div>
   <section class="kpis" id="kpis" aria-label="Indicadores principais"></section>
 
@@ -103,7 +119,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 
     <section class="card c7"><h2>Mapa das visitas por estado <span class="mapa-topo"><label for="mMet">Métrica</label><select id="mMet"><option value="sessoes">Visitas</option><option value="conversoes">Diagnósticos enviados</option><option value="cidades">Cidades</option></select></span></h2>
       <div id="mapa" role="img" aria-label="Mapa do Brasil colorido por estado"></div><div class="leg" id="mapaLeg"></div>
-      <p style="margin:8px 0 0;text-align:center;font-size:.74rem;color:var(--mut)">Localização aproximada pelo IP, só de quem aceitou os cookies · clique num estado para filtrar as cidades</p></section>
+      <p style="margin:8px 0 0;text-align:center;font-size:.74rem;color:var(--mut)">Estado de todas as visitas · cidade só de quem aceitou os cookies · clique num estado para filtrar as cidades</p></section>
     <section class="card c5"><h2>Cidades <span id="ufFiltro"></span></h2><div class="rolar" style="max-height:340px"><table id="tCidades"></table></div></section>
 
     <section class="card c7"><h2>Quando as pessoas visitam <span>dia da semana × hora (Brasília)</span></h2><div class="calor" id="calor"></div></section>
@@ -115,6 +131,68 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <section class="card c12"><h2>Visitas recentes <span>últimas 25 do período</span></h2><div class="rolar"><table id="tRecentes"></table></div></section>
     <section class="card c12"><h2>Erros no site <span>erros de JavaScript vistos pelos visitantes</span></h2><div class="rolar"><table id="tErros"></table></div></section>
   </div>
+</main>
+
+<main class="wrap sum" id="abaSumario" hidden>
+  <section class="card"><h2>O que é este painel</h2>
+    <p>Ele mostra como as pessoas usam o site <b>skydatasolution.com.br</b>: quantas entram, de onde vêm, o que veem, onde clicam e quantas chegam a enviar o diagnóstico. Os dados ficam no Supabase e o painel lê o resumo do período escolhido (7, 30, 90 dias ou 12 meses). Robôs são excluídos de todos os números.</p>
+    <p>Os cards comparam o período escolhido com o período anterior de mesmo tamanho. Exemplo: em "30 dias", compara os últimos 30 dias com os 30 dias antes deles. Seta verde é melhora, vermelha é piora (na rejeição, cair é bom).</p>
+  </section>
+
+  <section class="card"><h2>Visitas × Visitantes</h2>
+    <div class="comp">
+      <div><strong>👥 Visitas</strong>Cada vez que alguém abre o site. Uma visita termina depois de <b>30 minutos sem atividade</b> ou quando a aba é fechada. A mesma pessoa que entra de manhã e de novo à tarde conta como <b>2 visitas</b>.</div>
+      <div><strong>🧑 Visitantes únicos</strong>Quantas <b>pessoas (navegadores) diferentes</b> visitaram. A mesma pessoa que entrou 2 vezes conta como <b>1 visitante</b>. Por isso visitantes é sempre menor ou igual a visitas.</div>
+    </div>
+    <p class="destaque">Exemplo: 18 visitas e 14 visitantes = 14 pessoas diferentes, e algumas delas voltaram mais de uma vez.</p>
+    <p>Limite importante: o site só reconhece a mesma pessoa em dias diferentes se ela <b>aceitou os cookies</b>. Sem o aceite, cada nova aba conta como um visitante novo. Então, com muitas recusas, o número de visitantes fica um pouco maior que o real. Outro navegador ou outro aparelho da mesma pessoa também conta como outro visitante.</p>
+  </section>
+
+  <section class="card"><h2>Cards de indicadores</h2>
+    <table><tbody>
+      <tr><td>👥 Visitas</td><td>Total de visitas no período (veja acima).</td></tr>
+      <tr><td>🧑 Visitantes únicos</td><td>Pessoas (navegadores) diferentes no período.</td></tr>
+      <tr><td>⏱️ Tempo médio na visita</td><td>Média do tempo entre a entrada e a última ação no site, contando o tempo com a aba aberta em segundo plano.</td></tr>
+      <tr><td>👀 Tempo ativo médio</td><td>Média só do tempo em que a aba do site estava visível na tela. É a medida mais fiel de atenção.</td></tr>
+      <tr><td>↩️ Taxa de rejeição</td><td>% de visitas que viram no máximo uma seção e não clicaram em nada. Quanto menor, melhor.</td></tr>
+      <tr><td>📜 Rolagem média</td><td>Até que ponto da página, em média, as pessoas rolaram (100% = chegou ao fim).</td></tr>
+      <tr><td>🔬 Usaram o Raio-X</td><td>Visitas que enviaram uma planilha ou abriram um exemplo no Raio-X dos dados.</td></tr>
+      <tr><td>✅ Diagnósticos enviados</td><td>Visitas que concluíram e enviaram o diagnóstico da seção Contato. É a <b>conversão</b> do site.</td></tr>
+      <tr><td>🎯 Taxa de conversão</td><td>Diagnósticos enviados ÷ visitas × 100.</td></tr>
+      <tr><td>📱 Visitas no celular</td><td>% das visitas feitas em celular (o número embaixo é a quantidade).</td></tr>
+      <tr><td>📍 Cidades alcançadas</td><td>Cidades diferentes de onde vieram visitas (só de quem aceitou os cookies) e quantos estados.</td></tr>
+      <tr><td>🍪 Aceitaram cookies</td><td>% das visitas em que a pessoa clicou em "Aceitar" no aviso. Mostra quanto dos dados de cidade é confiável.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="card"><h2>Gráficos e quadros</h2>
+    <table><tbody>
+      <tr><td>Visitas por dia</td><td>Linha azul = visitas, linha roxa tracejada = visitantes, barras verdes = diagnósticos enviados (escala da direita). Passe o mouse para ver os números do dia.</td></tr>
+      <tr><td>Funil até o diagnóstico</td><td>Quantas visitas passaram por cada etapa: viram alguma seção → chegaram no Contato → começaram o diagnóstico → responderam as perguntas → enviaram. O % é sobre o total de visitas. A maior queda mostra onde melhorar.</td></tr>
+      <tr><td>De onde vêm as visitas</td><td>Origem de cada visita: Direto, Google, LinkedIn, WhatsApp, Instagram, Facebook, YouTube, IA (ChatGPT e outros), E-mail, Outros sites. Vem do link marcado (<b>?utm_source=</b>), do site anterior ou do app usado. WhatsApp e apps sem link marcado costumam aparecer como Direto.</td></tr>
+      <tr><td>Aparelhos e Navegadores</td><td>Divisão das visitas por tipo de aparelho (computador, celular, tablet) e por navegador.</td></tr>
+      <tr><td>Seções mais vistas</td><td>% das visitas que chegaram a ver cada seção do site (Início, Sobre, Cases, Raio-X, Contato…).</td></tr>
+      <tr><td>Onde as pessoas saem</td><td>Última seção vista antes de sair, só de quem <b>não</b> enviou o diagnóstico. Mostra onde o interesse se perde.</td></tr>
+      <tr><td>Mapa por estado</td><td>Estados pintados pela métrica escolhida (Visitas, Diagnósticos ou Cidades): quanto mais forte o azul, maior o número. O estado vem de todas as visitas. Clique num estado para filtrar a tabela de cidades.</td></tr>
+      <tr><td>Cidades</td><td>Visitas e diagnósticos por cidade. A cidade só é gravada para quem aceitou os cookies; o resto aparece como "(sem aceite)".</td></tr>
+      <tr><td>Quando as pessoas visitam</td><td>Mapa de calor por dia da semana e hora (horário de Brasília). Quanto mais claro o quadrado, mais visitas naquele horário. Ajuda a escolher a hora de postar.</td></tr>
+      <tr><td>Raio-X dos dados</td><td>Uso da ferramenta: visitas que testaram, planilhas enviadas, exemplos abertos, dashboards e bases baixados, usos do antes e depois, cliques em "painel completo" e erros.</td></tr>
+      <tr><td>Botões e links mais clicados</td><td>Os botões e links com mais cliques, a seção onde estão e em quantas visitas foram clicados.</td></tr>
+      <tr><td>Diagnósticos enviados</td><td>Lista dos envios: quando, cidade, origem, aparelho, se usou o Raio-X antes e quantos minutos levou da entrada até enviar.</td></tr>
+      <tr><td>Visitas recentes</td><td>As 25 últimas visitas do período com duração, seções vistas, cliques, rolagem e se usou o Raio-X ou enviou o diagnóstico.</td></tr>
+      <tr><td>Erros no site</td><td>Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="card"><h2>Privacidade e o aviso de cookies</h2>
+    <p>Quem clica em <b>Aceitar</b> tem a visita gravada completa, inclusive IP, cidade e coordenadas. Quem clica em <b>Só o essencial</b> ou não responde tem tudo gravado <b>menos</b> IP, cidade e coordenadas (o estado continua). Nada do que é digitado nos formulários nem o conteúdo das planilhas do Raio-X é gravado.</p>
+  </section>
+
+  <section class="card"><h2>Dicas de uso</h2>
+    <p><b>Atualização:</b> o painel se atualiza sozinho a cada 60 segundos; o botão ⟳ Atualizar busca na hora.</p>
+    <p><b>Links marcados:</b> ao divulgar, use <b>skydatasolution.com.br/?utm_source=whatsapp</b> (ou linkedin, instagram, email) para a origem aparecer certa.</p>
+    <p><b>Seus testes:</b> as suas próprias visitas também entram nos números. Para testar sem ver o aviso, use o console do navegador: <b>localStorage.setItem("sky_telemetria_aceite","nao")</b>.</p>
+  </section>
 </main>
 <div id="tip"></div>
 <footer class="wrap">Dados do Supabase (BD_SKYDATASOLUCTION) · robôs excluídos · atualiza sozinho a cada 60 s</footer>
@@ -271,6 +349,15 @@ async function carregar() {
 }
 document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
 document.getElementById("btAtualizar").addEventListener("click", carregar);
+function abrirAba(a) {
+  document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("on", b.dataset.aba === a));
+  document.getElementById("abaPainel").hidden = a !== "painel"; document.getElementById("abaSumario").hidden = a !== "sumario";
+  document.querySelector(".periodo").style.display = a === "painel" ? "" : "none";
+  if (location.hash !== "#" + a) history.replaceState(null, "", location.search + (a === "sumario" ? "#sumario" : ""));
+  scrollTo(0, 0);
+}
+document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
+if (location.hash === "#sumario") abrirAba("sumario");
 setInterval(() => { if (!document.hidden) carregar(); }, 60000);
 if (INICIAL && (INICIAL.dados || {}).dias == dias) desenhar(INICIAL); else carregar();
 </script>
