@@ -1,9 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "api/index.py": { "includeFiles": "painel/**", "maxDuration": 20 }
-  },
+  "functions": { "api/index.py": { "includeFiles": "painel/**", "maxDuration": 20 } },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+    { "source": "/entrar", "destination": "/api/index?rota=entrar" },
+    { "source": "/sair", "destination": "/api/index?rota=sair" },
+    { "source": "/api/dados", "destination": "/api/index?rota=dados" },
+    { "source": "/(favicon.ico|robots.txt)", "destination": "/api/index?rota=robots" },
+    { "source": "/(.*)", "destination": "/api/index?rota=painel" }
   ]
 }

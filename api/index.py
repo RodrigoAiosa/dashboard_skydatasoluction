@@ -64,8 +64,19 @@ def buscar_dados(dias):
         raise RuntimeError(f"Supabase respondeu {e.code}: {e.read().decode()[:200]}")
 
 
+ROTAS = {"/entrar": "entrar", "/sair": "sair", "/api/dados": "dados", "/favicon.ico": "robots", "/robots.txt": "robots"}
+
+
 class handler(BaseHTTPRequestHandler):
     # ── utilidades ──
+    def _rota(self):
+        """Na Vercel o vercel.json manda ?rota=...; no teste local vale o caminho da URL."""
+        url = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(url.query)
+        if q.get("rota"):
+            return q["rota"][0], url.query
+        return ROTAS.get(url.path.rstrip("/"), "painel"), url.query
+
     def _enviar(self, codigo, corpo, tipo="text/html; charset=utf-8", extra=None):
         dados = corpo.encode() if isinstance(corpo, str) else corpo
         self.send_response(codigo)
@@ -103,31 +114,29 @@ class handler(BaseHTTPRequestHandler):
 
     # ── rotas ──
     def do_GET(self):
-        url = urllib.parse.urlparse(self.path)
-        caminho = url.path.rstrip("/") or "/"
-        if caminho == "/sair":
+        rota, query = self._rota()
+        if rota == "sair":
             return self._enviar(303, "", extra={"Location": "/", "Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"})
-        if caminho in ("/favicon.ico", "/robots.txt"):
-            return self._enviar(200, "User-agent: *\nDisallow: /\n", "text/plain")
+        if rota == "robots":
+            return self._enviar(200, "User-agent: *\nDisallow: /\n", "text/plain; charset=utf-8")
         if not self._logado():
-            if caminho == "/api/dados":
+            if rota == "dados":
                 return self._enviar(401, json.dumps({"erro": "não autorizado"}), "application/json")
             return self._login()
-        dias = self._dias(url.query)
+        dias = self._dias(query)
         try:
             dados = buscar_dados(dias)
             erro = ""
         except Exception as e:  # mostra o problema no painel em vez de uma página em branco
             dados, erro = {"dias": dias}, str(e)
-        if caminho == "/api/dados":
+        if rota == "dados":
             return self._enviar(200 if not erro else 502, json.dumps({"dados": dados, "erro": erro}, default=str), "application/json")
         corpo = json.dumps({"dados": dados, "erro": erro}, default=str).replace("</", "<\\/")
         return self._enviar(200, _ler("painel.html").replace("/*__DADOS__*/null", corpo))
 
     def do_POST(self):
-        caminho = urllib.parse.urlparse(self.path).path.rstrip("/")
-        if caminho != "/entrar":
-            return self._enviar(404, "não encontrado", "text/plain")
+        if self._rota()[0] != "entrar":
+            return self._enviar(404, "não encontrado", "text/plain; charset=utf-8")
         tam = min(int(self.headers.get("Content-Length") or 0), 2000)
         campos = urllib.parse.parse_qs(self.rfile.read(tam).decode(errors="ignore"))
         senha = campos.get("senha", [""])[0]
