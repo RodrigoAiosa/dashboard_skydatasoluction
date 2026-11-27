@@ -7,7 +7,8 @@ Função Python da Vercel. Rotas (todas passam por aqui pelo vercel.json):
   GET  /sair          apaga o cookie
 
 Variáveis de ambiente (configurar no projeto da Vercel):
-  SUPABASE_SERVICE_ROLE_KEY  chave service_role do Supabase (Project Settings → API) — obrigatória
+  SUPABASE_SECRET_KEY        chave secreta do Supabase (Project Settings → API Keys → Secret keys, sb_secret_...) — obrigatória
+                             (também aceita a antiga SUPABASE_SERVICE_ROLE_KEY)
   DASHBOARD_SENHA            senha para entrar no painel — obrigatória
   SUPABASE_URL               opcional; padrão = projeto BD_SKYDATASOLUCTION
 """
@@ -44,13 +45,16 @@ def buscar_dados(dias):
     """Chama a função painel_resumo no Supabase (ou lê o exemplo local em modo de teste)."""
     if os.environ.get("PAINEL_EXEMPLO") == "1":
         return json.loads(_ler("exemplo.json"))
-    chave = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    chave = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
     if not chave:
-        raise RuntimeError("Falta configurar SUPABASE_SERVICE_ROLE_KEY nas variáveis de ambiente da Vercel.")
+        raise RuntimeError("Falta configurar SUPABASE_SECRET_KEY nas variáveis de ambiente da Vercel.")
+    cab = {"apikey": chave, "Content-Type": "application/json"}
+    if not chave.startswith("sb_"):
+        cab["Authorization"] = f"Bearer {chave}"  # chave antiga (JWT); a nova sb_secret_ vai só no apikey
     req = urllib.request.Request(
         f"{SUPABASE_URL}/rest/v1/rpc/painel_resumo",
         data=json.dumps({"p_dias": dias}).encode(),
-        headers={"apikey": chave, "Authorization": f"Bearer {chave}", "Content-Type": "application/json"},
+        headers=cab,
         method="POST",
     )
     try:

@@ -23,7 +23,7 @@ Em **Project Settings → Environment Variables**:
 
 | Variável | Obrigatória | O que é |
 |---|---|---|
-| `SUPABASE_SERVICE_ROLE_KEY` | sim | Supabase → Project Settings → API → `service_role` |
+| `SUPABASE_SECRET_KEY` | sim | Supabase → Project Settings → API Keys → Secret keys (`sb_secret_...`). Também aceita a antiga `SUPABASE_SERVICE_ROLE_KEY` |
 | `DASHBOARD_SENHA` | sim | senha para entrar no painel |
 | `SUPABASE_URL` | não | padrão: `https://qggvnsoxkjqwsxpfutyi.supabase.co` |
 
