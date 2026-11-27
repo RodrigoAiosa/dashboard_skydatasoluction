@@ -1330,6 +1330,30 @@
   {
    "uf": "RJ",
    "sessoes": 140
+  },
+  {
+   "uf": "MG",
+   "sessoes": 95
+  },
+  {
+   "uf": "PR",
+   "sessoes": 70
+  },
+  {
+   "uf": "DF",
+   "sessoes": 52
+  },
+  {
+   "uf": "RS",
+   "sessoes": 48
+  },
+  {
+   "uf": "PE",
+   "sessoes": 31
+  },
+  {
+   "uf": "BA",
+   "sessoes": 28
   }
  ],
  "saida": [

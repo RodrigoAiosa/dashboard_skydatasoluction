@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Telemetria · Sky Data Solution</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 :root{--bg:#06090f;--card:#0d1320;--card2:#111a2b;--borda:rgba(255,255,255,.08);--txt:#e8f4ff;--txt2:#b6c6d8;--mut:#7f93a8;--ac:#00b4d8;--ac2:#48cae4;--ok:#4ade80;--ruim:#fb7185;--am:#fbbf24;--rx:#a78bfa;color-scheme:dark}
 *{box-sizing:border-box}
@@ -38,16 +36,18 @@ main{display:grid;gap:18px;padding:20px 0 40px}
 .card h2 span{font-size:.74rem;color:var(--mut);font-weight:400}
 .c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
 .alt{position:relative;height:280px}.alt-s{position:relative;height:230px}
-#mapa{height:380px;border-radius:12px;overflow:hidden;background:#0a0f19}
-.tiles-escuro{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
-.leaflet-control-layers,.leaflet-bar a,.mapa-btn{background-color:#0d1320!important;color:#e8f4ff!important;border-color:rgba(255,255,255,.15)!important}
-.leaflet-control-layers-toggle{background-image:none!important;width:auto!important;height:auto!important;padding:6px 10px;text-decoration:none;color:#e8f4ff!important;font:600 12px 'Segoe UI',system-ui,sans-serif}
-.leaflet-control-layers-toggle::after{content:'🗺️ Tipo de mapa'}
-.leaflet-control-layers-expanded{padding:8px 10px;font:12px 'Segoe UI',system-ui,sans-serif}
-.mapa-btn{display:block;padding:5px 9px;font:600 12px 'Segoe UI',system-ui,sans-serif;cursor:pointer;border:2px solid rgba(255,255,255,.15);border-radius:6px}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1320;color:#e8f4ff;border:1px solid rgba(0,180,216,.4)}
-.leaflet-popup-content{font:13px/1.5 'Segoe UI',system-ui,sans-serif}.leaflet-container a.leaflet-popup-close-button{color:#9fb3c8}
-.leaflet-control-attribution{background:rgba(13,19,32,.8)!important;color:#7f93a8!important}.leaflet-control-attribution a{color:#48cae4!important}
+#mapa{display:flex;justify-content:center}
+#mapa svg{width:100%;max-width:520px;height:auto}
+#mapa path{stroke:#06090f;stroke-width:.9;cursor:pointer;transition:opacity .15s}
+#mapa path:hover{opacity:.75}
+#mapa text{font:600 10px "Segoe UI",sans-serif;fill:#e8f4ff;pointer-events:none;paint-order:stroke;stroke:rgba(6,9,15,.7);stroke-width:2.2px}
+.mapa-topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mapa-topo select{padding:5px 8px;border:1px solid var(--borda);border-radius:8px;background:var(--card2);color:var(--txt);font:inherit;font-size:12.5px}
+.leg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--mut);margin-top:8px}
+.leg i{flex:0 0 170px;height:8px;border-radius:4px;background:linear-gradient(90deg,#16263a,#00b4d8)}
+.filtro-uf{font-size:.74rem;color:var(--ac2);cursor:pointer;font-weight:600}
+#tip{position:fixed;z-index:2000;pointer-events:none;background:rgba(13,19,32,.96);border:1px solid rgba(0,180,216,.45);border-radius:10px;padding:8px 11px;font-size:12.5px;color:var(--txt);box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;max-width:240px}
+#tip h3{margin:0 0 3px;font-size:13px}#tip .s{color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:.84rem}
 th{text-align:left;color:var(--mut);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:1px solid var(--borda);white-space:nowrap}
 td{padding:8px 8px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--txt2);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
@@ -101,8 +101,10 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <section class="card c7"><h2>Seções mais vistas <span>% das visitas que chegaram em cada seção</span></h2><div class="alt"><canvas id="gSecoes"></canvas></div></section>
     <section class="card c5"><h2>Onde as pessoas saem <span>última seção vista, sem enviar o diagnóstico</span></h2><div class="alt"><canvas id="gSaida"></canvas></div></section>
 
-    <section class="card c7"><h2>Mapa das visitas <span>localização aproximada pelo IP (só com aceite de cookies)</span></h2><div id="mapa"></div></section>
-    <section class="card c5"><h2>Cidades</h2><div class="rolar" style="max-height:340px"><table id="tCidades"></table></div></section>
+    <section class="card c7"><h2>Mapa das visitas por estado <span class="mapa-topo"><label for="mMet">Métrica</label><select id="mMet"><option value="sessoes">Visitas</option><option value="conversoes">Diagnósticos enviados</option><option value="cidades">Cidades</option></select></span></h2>
+      <div id="mapa" role="img" aria-label="Mapa do Brasil colorido por estado"></div><div class="leg" id="mapaLeg"></div>
+      <p style="margin:8px 0 0;text-align:center;font-size:.74rem;color:var(--mut)">Localização aproximada pelo IP, só de quem aceitou os cookies · clique num estado para filtrar as cidades</p></section>
+    <section class="card c5"><h2>Cidades <span id="ufFiltro"></span></h2><div class="rolar" style="max-height:340px"><table id="tCidades"></table></div></section>
 
     <section class="card c7"><h2>Quando as pessoas visitam <span>dia da semana × hora (Brasília)</span></h2><div class="calor" id="calor"></div></section>
     <section class="card c5"><h2>Raio-X dos dados</h2><div class="raiox" id="raiox"></div></section>
@@ -114,6 +116,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <section class="card c12"><h2>Erros no site <span>erros de JavaScript vistos pelos visitantes</span></h2><div class="rolar"><table id="tErros"></table></div></section>
   </div>
 </main>
+<div id="tip"></div>
 <footer class="wrap">Dados do Supabase (BD_SKYDATASOLUCTION) · robôs excluídos · atualiza sozinho a cada 60 s</footer>
 
 <script>
@@ -129,7 +132,7 @@ Chart.defaults.color = "#9fb3c8"; Chart.defaults.font.family = '"Segoe UI",syste
 Chart.defaults.plugins.tooltip.backgroundColor = "rgba(13,19,32,.95)"; Chart.defaults.plugins.tooltip.borderColor = "rgba(0,180,216,.4)"; Chart.defaults.plugins.tooltip.borderWidth = 1;
 const graficos = {};
 function grafico(id, cfg) { if (graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
-let dias = +(new URLSearchParams(location.search).get("dias")) || 30, mapa, camada, mapaEnquadrado = false, enquadrar = () => {};
+let dias = +(new URLSearchParams(location.search).get("dias")) || 30, GEO = null, ultimo = null, ufSel = "";
 
 function variacao(a, b, inverso) {
   if (a == null || b == null || !b) return `<span class="var nd">sem base anterior</span>`;
@@ -195,36 +198,51 @@ function tabela(id, colunas, linhas, vazio) {
   if (!linhas || !linhas.length) { el.innerHTML = `<tbody><tr><td class="vazio">${vazio}</td></tr></tbody>`; return; }
   el.innerHTML = `<thead><tr>${colunas.map(c => `<th class="${c.n ? "n" : ""}">${c.t}</th>`).join("")}</tr></thead><tbody>${linhas.map(l => `<tr>${colunas.map(c => `<td class="${c.n ? "n" : ""}" title="${esc(c.titulo ? c.titulo(l) : "")}">${c.f(l)}</td>`).join("")}</tr>`).join("")}</tbody>`;
 }
-function desenharMapa(D) {
-  const pts = (D.locais || []).filter(x => x.lat != null && x.lon != null);
-  if (!mapa) {
-    mapa = L.map("mapa", { scrollWheelZoom: false, attributionControl: true, zoomSnap: .5 }).setView([-15.8, -50], 4);
-    const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-    const escuro = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "tiles-escuro", attribution: osm });
-    const claro = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: osm });
-    const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imagens &copy; Esri" });
-    escuro.addTo(mapa);
-    L.control.layers({ "Escuro": escuro, "Claro": claro, "Satélite": satelite }, null, { position: "topright" }).addTo(mapa);
-    L.control.scale({ imperial: false }).addTo(mapa);
-    // rolagem do mouse dá zoom só depois de clicar no mapa (não atrapalha a rolagem da página)
-    mapa.on("click", () => mapa.scrollWheelZoom.enable());
-    mapa.on("mouseout", () => mapa.scrollWheelZoom.disable());
-    const Ver = L.Control.extend({ options: { position: "topleft" }, onAdd() {
-      const b = L.DomUtil.create("a", "mapa-btn"); b.textContent = "⤢ Ver todas"; b.title = "Enquadrar todas as cidades"; b.href = "#";
-      L.DomEvent.on(b, "click", e => { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); enquadrar(); });
-      return b; } });
-    new Ver().addTo(mapa);
-  }
-  if (camada) camada.remove();
-  const mx = Math.max(1, ...pts.map(p => p.sessoes));
-  camada = L.layerGroup(pts.map(p => L.circleMarker([p.lat, p.lon], { radius: 6 + 18 * Math.sqrt(p.sessoes / mx), color: p.conversoes ? "#4ade80" : "#00b4d8", fillColor: p.conversoes ? "#4ade80" : "#00b4d8", fillOpacity: .45, weight: 1.5 })
-    .bindTooltip(`<b>${esc(p.cidade)}${p.uf ? " · " + esc(p.uf) : ""}</b><br>${nf(p.sessoes)} visita(s)${p.conversoes ? `<br>${nf(p.conversoes)} diagnóstico(s)` : ""}`)
-    .bindPopup(`<b>${esc(p.cidade)}${p.uf ? " · " + esc(p.uf) : ""}</b><br>Visitas: <b>${nf(p.sessoes)}</b><br>Diagnósticos: <b>${nf(p.conversoes || 0)}</b><br><small style="color:#7f93a8">${nf(p.lat, 3)}, ${nf(p.lon, 3)}</small>`)
-    .on("click", e => mapa.flyTo(e.latlng, Math.max(mapa.getZoom(), 10), { duration: .8 })))).addTo(mapa);
-  enquadrar = () => pts.length ? mapa.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(.3), { maxZoom: 9, duration: .8 }) : mapa.setView([-15.8, -50], 4);
-  if (!mapaEnquadrado) { if (pts.length) mapa.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])).pad(.3), { maxZoom: 9 }); mapaEnquadrado = true; }
-  setTimeout(() => mapa.invalidateSize(), 100);
+/* ---------- mapa do Brasil por UF (mesmo modelo do painel ReclamacaoAnatel) ---------- */
+const UF_NOME = {AC:"Acre",AL:"Alagoas",AM:"Amazonas",AP:"Amapá",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MG:"Minas Gerais",MS:"Mato Grosso do Sul",MT:"Mato Grosso",PA:"Pará",PB:"Paraíba",PE:"Pernambuco",PI:"Piauí",PR:"Paraná",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RO:"Rondônia",RR:"Roraima",RS:"Rio Grande do Sul",SC:"Santa Catarina",SE:"Sergipe",SP:"São Paulo",TO:"Tocantins"};
+const tip = document.getElementById("tip");
+function mostrarTip(html, x, y) { tip.innerHTML = html; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(x + 14, innerWidth - w - 8) + "px"; tip.style.top = (y + 14 + h > innerHeight ? y - h - 10 : y + 14) + "px"; }
+const esconderTip = () => tip.style.display = "none";
+function mix(a, b, t) { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+fetch("/brasil-uf.json").then(r => r.json()).then(g => { GEO = g; if (ultimo) desenharMapa(ultimo); }).catch(() => {});
+function porEstado(D) {
+  const m = {};
+  (D.estados || []).forEach(e => { if (e.uf) m[e.uf] = { sessoes: e.sessoes || 0, conversoes: 0, cidades: 0 }; });
+  (D.locais || []).forEach(l => { if (!l.uf) return; const r = m[l.uf] || (m[l.uf] = { sessoes: 0, conversoes: 0, cidades: 0 }); r.conversoes += l.conversoes || 0; r.cidades += 1; if (!(D.estados || []).length) r.sessoes += l.sessoes || 0; });
+  return m;
 }
+function desenharMapa(D) {
+  const host = document.getElementById("mapa"); if (!GEO || !D) return;
+  const met = document.getElementById("mMet").value, porUf = porEstado(D);
+  const vals = Object.values(porUf).map(r => r[met]).filter(v => v > 0), lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 0;
+  const cor = v => !v ? "#1a2232" : mix("#16405a", "#00b4d8", hi === lo ? 1 : (v - lo) / (hi - lo));
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", GEO.viewBox); host.innerHTML = ""; host.appendChild(svg);
+  const ufs = Object.keys(GEO.paths);
+  ufs.forEach(uf => {
+    const r = porUf[uf], el = document.createElementNS(ns, "path");
+    el.setAttribute("d", GEO.paths[uf]); el.setAttribute("fill", cor(r ? r[met] : 0));
+    if (uf === ufSel) { el.style.stroke = "#fbbf24"; el.style.strokeWidth = "2.4"; }
+    el.addEventListener("mousemove", e => mostrarTip(`<h3>${uf} — ${UF_NOME[uf]}</h3>` + (r ? `<div>Visitas: <b>${nf(r.sessoes)}</b></div><div>Diagnósticos: <b>${nf(r.conversoes)}</b></div><div>Cidades: <b>${nf(r.cidades)}</b></div>` : `<div class="s">sem visitas no período</div>`), e.clientX, e.clientY));
+    el.addEventListener("mouseleave", esconderTip);
+    el.addEventListener("click", () => { ufSel = ufSel === uf ? "" : uf; desenharMapa(ultimo); tabelaCidades(ultimo); });
+    svg.appendChild(el);
+  });
+  ufs.forEach((uf, i) => {          // sigla no centro de cada estado
+    const b = svg.children[i].getBBox(); if (!b.width) return;
+    const t = document.createElementNS(ns, "text"); t.setAttribute("x", b.x + b.width / 2); t.setAttribute("y", b.y + b.height / 2 + 3);
+    t.setAttribute("text-anchor", "middle"); t.textContent = uf; svg.appendChild(t);
+  });
+  if (ufSel && ufs.includes(ufSel)) svg.insertBefore(svg.children[ufs.indexOf(ufSel)], svg.querySelector("text"));
+  document.getElementById("mapaLeg").innerHTML = vals.length ? `<span>${nf(lo)}</span><i></i><span>${nf(hi)}</span>` : `<span>Sem localização no período</span>`;
+}
+function tabelaCidades(D) {
+  const linhas = (D.locais || []).filter(l => !ufSel || l.uf === ufSel);
+  document.getElementById("ufFiltro").innerHTML = ufSel ? `<span class="filtro-uf" id="limparUf">${esc(UF_NOME[ufSel] || ufSel)} ✕</span>` : "";
+  const lim = document.getElementById("limparUf"); if (lim) lim.onclick = () => { ufSel = ""; desenharMapa(ultimo); tabelaCidades(ultimo); };
+  tabela("tCidades", [{ t: "Cidade", f: l => esc(l.cidade) }, { t: "UF", f: l => esc(l.uf || "—") }, { t: "Visitas", n: 1, f: l => nf(l.sessoes) }, { t: "Diagnósticos", n: 1, f: l => nf(l.conversoes) }], linhas, ufSel ? "Sem visitas desse estado no período" : "Sem visitas no período");
+}
+document.getElementById("mMet").addEventListener("change", () => ultimo && desenharMapa(ultimo));
 function desenhar(pacote) {
   const D = pacote.dados || {}, erro = pacote.erro;
   const e = document.getElementById("erro"); e.hidden = !erro; e.textContent = erro ? "⚠️ " + erro : "";
@@ -237,8 +255,7 @@ function desenhar(pacote) {
   rosca("gDisp", D.dispositivo || []); rosca("gNav", D.navegador || []);
   const s = (D.secoes || []).slice(0, 12); barras("gSecoes", s.map(x => sec(x.secao)), s.map(x => x.pct), "#48cae4", "%");
   const sa = D.saida || []; barras("gSaida", sa.map(x => sec(x.secao)), sa.map(x => x.sessoes), "#fb7185");
-  desenharMapa(D);
-  tabela("tCidades", [{ t: "Cidade", f: l => esc(l.cidade) }, { t: "UF", f: l => esc(l.uf || "—") }, { t: "Visitas", n: 1, f: l => nf(l.sessoes) }, { t: "Diagnósticos", n: 1, f: l => nf(l.conversoes) }], D.locais, "Sem visitas no período");
+  ultimo = D; desenharMapa(D); tabelaCidades(D);
   tabela("tCliques", [{ t: "Botão ou link", f: l => esc(l.item), titulo: l => l.item }, { t: "Seção", f: l => esc(sec(l.secao)) }, { t: "Cliques", n: 1, f: l => nf(l.cliques) }, { t: "Visitas", n: 1, f: l => nf(l.sessoes) }], D.cliques, "Sem cliques no período");
   tabela("tConv", [{ t: "Quando", f: l => dataHora(l.convertido_em) }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }, { t: "Origem", f: l => esc(l.origem) }, { t: "Aparelho", f: l => esc(l.dispositivo || "—") }, { t: "Raio-X", f: l => l.usou_raiox ? `<span class="tag rx">usou</span>` : "—" }, { t: "Min. até enviar", n: 1, f: l => nf(l.minutos, 1) }], D.conversoes, "Nenhum diagnóstico enviado no período");
   tabela("tRecentes", [{ t: "Início", f: l => dataHora(l.inicio) }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }, { t: "Aparelho", f: l => esc(l.dispositivo || "—") }, { t: "Navegador", f: l => esc(l.navegador || "—") }, { t: "Origem", f: l => esc(l.origem) },
@@ -252,7 +269,7 @@ async function carregar() {
   catch (e) { desenhar({ erro: "Não consegui atualizar: " + e.message }); }
   finally { b.disabled = false; }
 }
-document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; mapaEnquadrado = false; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
+document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
 document.getElementById("btAtualizar").addEventListener("click", carregar);
 setInterval(() => { if (!document.hidden) carregar(); }, 60000);
 if (INICIAL && (INICIAL.dados || {}).dias == dias) desenhar(INICIAL); else carregar();

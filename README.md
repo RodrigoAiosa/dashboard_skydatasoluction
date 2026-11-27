@@ -5,7 +5,7 @@ Painel (Vercel: projeto `dashboard_skydatasoluction`) com os principais indicado
 ## O que mostra
 
 - **Cards:** visitas, visitantes únicos, tempo médio, tempo ativo, rejeição, rolagem média, uso do Raio-X, diagnósticos enviados, taxa de conversão, % celular, cidades alcançadas e % de aceite de cookies — todos com a variação contra o período anterior.
-- **Gráficos:** visitas por dia, funil até o diagnóstico, origem das visitas, aparelhos, navegadores, seções mais vistas, onde as pessoas saem, mapa das cidades e mapa de calor dia × hora.
+- **Gráficos:** visitas por dia, funil até o diagnóstico, origem das visitas, aparelhos, navegadores, seções mais vistas, onde as pessoas saem, mapa do Brasil por estado (clique filtra as cidades) e mapa de calor dia × hora.
 - **Tabelas:** cliques, diagnósticos enviados, visitas recentes e erros de JavaScript.
 - Filtro de 7, 30, 90 dias ou 12 meses e atualização automática a cada 60 segundos.
 
@@ -40,6 +40,7 @@ Com `PAINEL_EXEMPLO=1` o painel usa os números fictícios de `painel/exemplo.js
 ## Arquivos
 
 - `api/index.py` — rotas, login e busca dos dados
-- `painel/painel.html` — o dashboard (Chart.js + Leaflet)
+- `painel/painel.html` — o dashboard (Chart.js + mapa SVG do Brasil)
 - `painel/login.html` — tela de senha
+- `painel/brasil-uf.json` — contorno dos estados (o mesmo do projeto ReclamacaoAnatel)
 - `vercel.json` — manda todas as rotas para a função Python

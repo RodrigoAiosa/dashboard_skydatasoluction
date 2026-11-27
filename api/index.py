@@ -64,7 +64,7 @@ def buscar_dados(dias):
         raise RuntimeError(f"Supabase respondeu {e.code}: {e.read().decode()[:200]}")
 
 
-ROTAS = {"/entrar": "entrar", "/sair": "sair", "/api/dados": "dados", "/favicon.ico": "robots", "/robots.txt": "robots"}
+ROTAS = {"/entrar": "entrar", "/sair": "sair", "/api/dados": "dados", "/favicon.ico": "robots", "/robots.txt": "robots", "/brasil-uf.json": "geo"}
 
 
 class handler(BaseHTTPRequestHandler):
@@ -81,7 +81,8 @@ class handler(BaseHTTPRequestHandler):
         dados = corpo.encode() if isinstance(corpo, str) else corpo
         self.send_response(codigo)
         self.send_header("Content-Type", tipo)
-        self.send_header("Cache-Control", "no-store")
+        if "Cache-Control" not in (extra or {}):
+            self.send_header("Cache-Control", "no-store")
         self.send_header("X-Robots-Tag", "noindex, nofollow")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -117,6 +118,8 @@ class handler(BaseHTTPRequestHandler):
         rota, query = self._rota()
         if rota == "sair":
             return self._enviar(303, "", extra={"Location": "/", "Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"})
+        if rota == "geo":  # contorno dos estados (público, sem dados do site)
+            return self._enviar(200, _ler("brasil-uf.json"), "application/json; charset=utf-8", {"Cache-Control": "public, max-age=86400"})
         if rota == "robots":
             return self._enviar(200, "User-agent: *\nDisallow: /\n", "text/plain; charset=utf-8")
         if not self._logado():
