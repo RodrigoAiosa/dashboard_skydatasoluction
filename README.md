@@ -1,6 +1,6 @@
 # 🦉 Dashboard de telemetria — skydatasolution.com.br
 
-Painel com os principais indicadores do site da Sky Data Solution, feito em **Python** (função da Vercel) lendo a telemetria gravada no **Supabase** (projeto BD_SKYDATASOLUCTION).
+Painel (Vercel: projeto `dashboard_skydatasoluction`) com os principais indicadores do site da Sky Data Solution, feito em **Python** (função da Vercel) lendo a telemetria gravada no **Supabase** (projeto BD_SKYDATASOLUCTION).
 
 ## O que mostra
 
