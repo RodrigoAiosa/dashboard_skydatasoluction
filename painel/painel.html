@@ -120,6 +120,10 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 
     <section class="card c12"><h2>Acessos por origem <span class="mapa-topo"><label for="fOrig">Origem</label><select id="fOrig"><option value="">Todas</option></select></span></h2><div class="rolar" style="max-height:360px"><table id="tAcessos"></table></div></section>
 
+    <section class="card c6"><h2>Acessos e contatos por link <span>top 10 links de entrada</span></h2><div class="alt"><canvas id="gUrlAcessos"></canvas></div></section>
+    <section class="card c6"><h2>Engajamento por link <span>tempo ativo médio e rejeição</span></h2><div class="alt"><canvas id="gUrlEngaj"></canvas></div></section>
+    <section class="card c12"><h2>Detalhes por link de acesso <span>uma linha por URL usada para entrar no site</span></h2><div class="rolar" style="max-height:420px"><table id="tUrls"></table></div></section>
+
     <section class="card c7"><h2>Seções mais vistas <span>% das visitas que chegaram em cada seção</span></h2><div class="alt"><canvas id="gSecoes"></canvas></div></section>
     <section class="card c5"><h2>Onde as pessoas saem <span>última seção vista, sem enviar o diagnóstico</span></h2><div class="alt"><canvas id="gSaida"></canvas></div></section>
 
@@ -181,6 +185,9 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>De onde vêm as visitas</td><td>Barras azuis = visitas, verdes = contatos gerados por canal; passe o mouse para ver a taxa de contato e os diagnósticos. Origem de cada visita: Direto, Google, LinkedIn, WhatsApp, Instagram, Facebook, YouTube, IA (ChatGPT e outros), E-mail, Outros sites. Vem do link marcado (<b>?utm_source=</b>), do site anterior ou do app usado. WhatsApp e apps sem link marcado costumam aparecer como Direto.</td></tr>
       <tr><td>Conversão por origem</td><td>Visitas, contatos, % de contato e diagnósticos por origem, meio e campanha do link (ex.: LinkedIn · perfil · botao_perfil). Mostra qual canal e qual link trazem clientes, não só tráfego.</td></tr>
       <tr><td>Acessos por origem</td><td>Os últimos 100 acessos do período, um por linha: quando, origem, meio, campanha, site anterior, página de entrada, cidade, aparelho e duração. Use o filtro "Origem" para ver só um canal. Meio "link marcado" = veio por link com ?utm_source; "referencia" = veio de outro site sem marcação; "(nenhum)" = acesso direto.</td></tr>
+      <tr><td>Acessos e contatos por link</td><td>Os 10 links de entrada mais usados no período: barras azuis = acessos, verdes = contatos gerados. O nome de cada barra é a origem + a campanha do link (ex.: LinkedIn · raiox_08); passe o mouse para ver o link completo.</td></tr>
+      <tr><td>Engajamento por link</td><td>Para os mesmos 10 links: tempo ativo médio (roxo, escala de baixo) e taxa de rejeição (vermelho, escala de cima, em %). Mostra quais links trazem gente que realmente lê o site.</td></tr>
+      <tr><td>Detalhes por link de acesso</td><td>Uma linha por URL usada para entrar no site, com as etiquetas UTM: origem, meio, campanha, acessos, pessoas, tempo ativo, seções vistas, rejeição, uso do Raio-X, contatos, % de contato, diagnósticos e último acesso. A parte depois do # (a seção) não entra no link. É o mesmo conteúdo da view tv_acessos_por_url do Supabase, filtrado pelo período escolhido.</td></tr>
       <tr><td>Aparelhos e Navegadores</td><td>Divisão das visitas por tipo de aparelho (computador, celular, tablet) e por navegador.</td></tr>
       <tr><td>Seções mais vistas</td><td>% das visitas que chegaram a ver cada seção do site (Início, Sobre, Cases, Raio-X, Contato…).</td></tr>
       <tr><td>Onde as pessoas saem</td><td>Última seção vista antes de sair, só de quem <b>não</b> enviou o diagnóstico. Mostra onde o interesse se perde.</td></tr>
@@ -356,6 +363,37 @@ function tabelasOrigem(D) {
     { t: "", f: l => (l.usou_raiox ? `<span class="tag rx">Raio-X</span> ` : "") + (l.converteu ? `<span class="tag ok">diagnóstico</span>` : "") }], linhas, "Sem acessos dessa origem no período");
 }
 document.getElementById("fOrig").addEventListener("change", () => ultimo && tabelasOrigem(ultimo));
+function rotuloUrl(u) {
+  if (u.campanha) return `${u.origem} · ${u.campanha}`;
+  if (u.meio && u.meio !== "(nenhum)" && u.meio !== "referencia") return `${u.origem} · ${u.meio}`;
+  return u.origem === "Direto" ? "Direto (sem etiqueta)" : `${u.origem} (sem etiqueta)`;
+}
+const urlCurta = u => u.replace(/^https?:\/\/(www\.)?skydatasolution\.com\.br/, "") || "/";
+function porUrl(D) {
+  const u = (D.urls || []), top = u.slice(0, 10), rot = top.map(rotuloUrl);
+  const dica = { callbacks: { title: it => rot[it[0].dataIndex], afterTitle: it => urlCurta(top[it[0].dataIndex].url) } };
+  grafico("gUrlAcessos", { type: "bar", data: { labels: rot, datasets: [
+      { label: "Acessos", data: top.map(x => x.acessos), backgroundColor: "#00b4d8", borderRadius: 6, maxBarThickness: 20 },
+      { label: "Contatos", data: top.map(x => x.contatos), backgroundColor: "#4ade80", borderRadius: 6, maxBarThickness: 20 } ] },
+    options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, tooltip: dica },
+      scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } });
+  grafico("gUrlEngaj", { type: "bar", data: { labels: rot, datasets: [
+      { label: "Tempo ativo médio (s)", data: top.map(x => x.tempo_ativo_medio_seg), backgroundColor: "#a78bfa", borderRadius: 6, maxBarThickness: 20, xAxisID: "x" },
+      { label: "Rejeição (%)", data: top.map(x => x.rejeicao_pct), backgroundColor: "#fb7185", borderRadius: 6, maxBarThickness: 20, xAxisID: "x1" } ] },
+    options: { indexAxis: "y", maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
+        tooltip: { callbacks: { ...dica.callbacks, label: c => c.datasetIndex ? ` Rejeição: ${nf(c.raw, 1)}%` : ` Tempo ativo médio: ${dur(c.raw)}` } } },
+      scales: { x: { beginAtZero: true, position: "bottom", ticks: { callback: v => dur(v) } }, x1: { beginAtZero: true, max: 100, position: "top", grid: { display: false }, ticks: { callback: v => v + "%", color: "#fb7185" } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } });
+  tabela("tUrls", [
+    { t: "Link de acesso", f: l => `<code style="font-size:.78rem;color:var(--ac2)">${esc(urlCurta(l.url))}</code>`, titulo: l => l.url },
+    { t: "Origem", f: l => esc(l.origem) }, { t: "Meio", f: l => tagMeio(l.meio) }, { t: "Campanha", f: l => esc(l.campanha || "—") },
+    { t: "Acessos", n: 1, f: l => nf(l.acessos) }, { t: "Pessoas", n: 1, f: l => nf(l.visitantes) },
+    { t: "Tempo ativo", n: 1, f: l => dur(l.tempo_ativo_medio_seg) }, { t: "Seções", n: 1, f: l => nf(l.secoes_media, 1) },
+    { t: "Rejeição", n: 1, f: l => nf(l.rejeicao_pct, 1) + "%" }, { t: "Raio-X", n: 1, f: l => nf(l.raiox) },
+    { t: "Contatos", n: 1, f: l => nf(l.contatos) }, { t: "% contato", n: 1, f: l => l.acessos ? nf(100 * l.contatos / l.acessos, 1) + "%" : "—" },
+    { t: "Diagn.", n: 1, f: l => nf(l.diagnosticos) }, { t: "Último acesso", f: l => dataHora(l.ultimo_acesso) }], u, "Sem acessos no período");
+}
 function desenhar(pacote) {
   const D = pacote.dados || {}, erro = pacote.erro;
   const e = document.getElementById("erro"); e.hidden = !erro; e.textContent = erro ? "⚠️ " + erro : "";
@@ -374,7 +412,7 @@ function desenhar(pacote) {
   rosca("gDisp", D.dispositivo || []); rosca("gNav", D.navegador || []);
   const s = (D.secoes || []).slice(0, 12); barras("gSecoes", s.map(x => sec(x.secao)), s.map(x => x.pct), "#48cae4", "%");
   const sa = D.saida || []; barras("gSaida", sa.map(x => sec(x.secao)), sa.map(x => x.sessoes), "#fb7185");
-  ultimo = D; desenharMapa(D); tabelaCidades(D); tabelasOrigem(D);
+  ultimo = D; desenharMapa(D); tabelaCidades(D); tabelasOrigem(D); porUrl(D);
   tabela("tCliques", [{ t: "Botão ou link", f: l => esc(l.item), titulo: l => l.item }, { t: "Seção", f: l => esc(sec(l.secao)) }, { t: "Cliques", n: 1, f: l => nf(l.cliques) }, { t: "Visitas", n: 1, f: l => nf(l.sessoes) }], D.cliques, "Sem cliques no período");
   tabela("tConv", [{ t: "Quando", f: l => dataHora(l.convertido_em) }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }, { t: "Origem", f: l => esc(l.origem) }, { t: "Aparelho", f: l => esc(l.dispositivo || "—") }, { t: "Raio-X", f: l => l.usou_raiox ? `<span class="tag rx">usou</span>` : "—" }, { t: "Min. até enviar", n: 1, f: l => nf(l.minutos, 1) }], D.conversoes, "Nenhum diagnóstico enviado no período");
   tabela("tRecentes", [{ t: "Início", f: l => dataHora(l.inicio) }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }, { t: "Aparelho", f: l => esc(l.dispositivo || "—") }, { t: "Navegador", f: l => esc(l.navegador || "—") }, { t: "Origem", f: l => esc(l.origem) },

@@ -2228,5 +2228,97 @@
    "usou_raiox": false,
    "converteu": true
   }
+ ],
+ "urls": [
+  {
+   "url": "https://skydatasolution.com.br/",
+   "origem": "Google",
+   "meio": "referencia",
+   "campanha": null,
+   "acessos": 820,
+   "visitantes": 700,
+   "tempo_ativo_medio_seg": 96,
+   "secoes_media": 3.3,
+   "rejeicao_pct": 40.1,
+   "raiox": 30,
+   "contatos": 30,
+   "diagnosticos": 18,
+   "ultimo_acesso": "2026-11-27T13:55:00Z"
+  },
+  {
+   "url": "https://skydatasolution.com.br/",
+   "origem": "Direto",
+   "meio": "(nenhum)",
+   "campanha": null,
+   "acessos": 410,
+   "visitantes": 350,
+   "tempo_ativo_medio_seg": 88,
+   "secoes_media": 3.1,
+   "rejeicao_pct": 44.0,
+   "raiox": 20,
+   "contatos": 14,
+   "diagnosticos": 9,
+   "ultimo_acesso": "2026-11-27T13:40:00Z"
+  },
+  {
+   "url": "https://skydatasolution.com.br/?utm_source=whatsapp",
+   "origem": "WhatsApp",
+   "meio": "link marcado",
+   "campanha": null,
+   "acessos": 160,
+   "visitantes": 150,
+   "tempo_ativo_medio_seg": 75,
+   "secoes_media": 2.6,
+   "rejeicao_pct": 47.0,
+   "raiox": 9,
+   "contatos": 9,
+   "diagnosticos": 6,
+   "ultimo_acesso": "2026-11-27T10:30:00Z"
+  },
+  {
+   "url": "https://skydatasolution.com.br/?utm_source=linkedin_raiox_08&utm_medium=post&utm_campaign=raiox_08",
+   "origem": "LinkedIn",
+   "meio": "post",
+   "campanha": "raiox_08",
+   "acessos": 140,
+   "visitantes": 131,
+   "tempo_ativo_medio_seg": 142,
+   "secoes_media": 4.2,
+   "rejeicao_pct": 28.5,
+   "raiox": 44,
+   "contatos": 9,
+   "diagnosticos": 4,
+   "ultimo_acesso": "2026-11-27T12:10:00Z"
+  },
+  {
+   "url": "https://skydatasolution.com.br/?utm_source=linkedin&utm_medium=perfil&utm_campaign=botao_perfil",
+   "origem": "LinkedIn",
+   "meio": "perfil",
+   "campanha": "botao_perfil",
+   "acessos": 120,
+   "visitantes": 101,
+   "tempo_ativo_medio_seg": 128,
+   "secoes_media": 4.0,
+   "rejeicao_pct": 30.2,
+   "raiox": 12,
+   "contatos": 7,
+   "diagnosticos": 4,
+   "ultimo_acesso": "2026-11-27T09:05:00Z"
+  },
+  {
+   "url": "https://skydatasolution.com.br/?utm_source=linkedin_skydata_03&utm_medium=post&utm_campaign=skydata_03",
+   "origem": "LinkedIn",
+   "meio": "post",
+   "campanha": "skydata_03",
+   "acessos": 95,
+   "visitantes": 90,
+   "tempo_ativo_medio_seg": 110,
+   "secoes_media": 3.8,
+   "rejeicao_pct": 33.0,
+   "raiox": 6,
+   "contatos": 6,
+   "diagnosticos": 3,
+   "ultimo_acesso": "2026-11-27T11:00:00Z"
+  }
  ]
 }
