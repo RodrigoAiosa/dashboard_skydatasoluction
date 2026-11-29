@@ -29,6 +29,9 @@ main.wrap{padding-top:22px;padding-bottom:40px}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
 .kpi{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--borda);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;min-width:0}
 .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--ac));opacity:.14;filter:blur(20px)}
+.ajuda{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.28);color:var(--txt2);font:700 10px/1 "Segoe UI",system-ui,sans-serif;cursor:help;flex:0 0 auto;margin-left:6px;vertical-align:middle;text-transform:none;letter-spacing:0;background:rgba(255,255,255,.04)}
+.ajuda:hover,.ajuda:focus{border-color:var(--ac);color:var(--ac);outline:none}
+.card h2 span.tit{display:inline-flex;align-items:center;font-size:inherit;color:inherit;font-weight:inherit}
 .kpi small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
 .kpi .sub{display:block;font-size:.74rem;color:var(--mut);margin-top:2px}
 .kpi b{display:block;font-size:1.75rem;line-height:1.2;margin:6px 0 2px;font-variant-numeric:tabular-nums}
@@ -226,6 +229,31 @@ const sec = s => SECOES[s] || s || "—";
 const CORES = ["#00b4d8", "#4ade80", "#a78bfa", "#fbbf24", "#fb7185", "#48cae4", "#f472b6", "#94a3b8", "#34d399", "#f97316"];
 Chart.defaults.color = "#9fb3c8"; Chart.defaults.font.family = '"Segoe UI",system-ui,Arial,sans-serif'; Chart.defaults.borderColor = "rgba(255,255,255,.06)";
 Chart.defaults.plugins.tooltip.backgroundColor = "rgba(13,19,32,.95)"; Chart.defaults.plugins.tooltip.borderColor = "rgba(0,180,216,.4)"; Chart.defaults.plugins.tooltip.borderWidth = 1;
+// rótulos de dados em todos os gráficos (barras, roscas e linhas)
+Chart.register({ id: "rotulos", afterDatasetsDraw(chart) {
+  const ctx = chart.ctx; ctx.save(); ctx.font = '600 11px "Segoe UI",system-ui,sans-serif';
+  chart.data.datasets.forEach((ds, i) => {
+    const meta = chart.getDatasetMeta(i); if (meta.hidden || ds.rotulo === false) return;
+    const tot = meta.type === "doughnut" ? ds.data.reduce((a, b) => a + (+b || 0), 0) : 0;
+    meta.data.forEach((el, j) => {
+      const v = ds.data[j]; if (v == null || +v === 0) return;
+      const txt = ds.fmtRotulo ? ds.fmtRotulo(v) : nf(v);
+      ctx.fillStyle = "#e8f4ff"; ctx.strokeStyle = "rgba(6,9,15,.75)"; ctx.lineWidth = 3;
+      let x, y;
+      if (meta.type === "doughnut") {
+        if (v / tot < .05) return;
+        ({ x, y } = el.tooltipPosition()); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const t = `${nf(v)} · ${nf(100 * v / tot)}%`; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); return;
+      }
+      if (meta.type === "bar" && chart.options.indexAxis === "y") { x = el.x + 5; y = el.y; ctx.textAlign = "left"; ctx.textBaseline = "middle"; }
+      else if (ds.posRotulo === "base") { x = el.x; y = el.base - 4; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillStyle = "#04210f"; ctx.strokeStyle = "rgba(74,222,128,.9)"; }
+      else { x = el.x; y = el.y - 6; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; }
+      ctx.strokeText(txt, x, y); ctx.fillText(txt, x, y);
+    });
+  });
+  ctx.restore();
+} });
+Chart.defaults.layout.padding = { top: 16, right: 34 };
 const graficos = {};
 function grafico(id, cfg) { if (graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
 let dias = +(new URLSearchParams(location.search).get("dias")) || 30, GEO = null, ultimo = null, ufSel = "";
@@ -235,6 +263,57 @@ function variacao(a, b, inverso) {
   const p = (a - b) / Math.abs(b) * 100, bom = inverso ? p <= 0 : p >= 0;
   return `<span class="var ${bom ? "up" : "down"}">${p >= 0 ? "▲ +" : "▼ "}${nf(p, 1)}%</span> <span class="var nd">vs período anterior</span>`;
 }
+const AJUDA_KPI = {
+  "Visitas": "Cada vez que alguém abre o site. A visita termina após 30 minutos sem atividade ou quando a aba é fechada. A mesma pessoa que entra 2 vezes conta 2 visitas.",
+  "Visitantes únicos": "Pessoas (navegadores) diferentes que entraram no período. A mesma pessoa que entrou 2 vezes conta 1 visitante. Sem aceite de cookies, cada aba nova conta como visitante novo.",
+  "Tempo médio na visita": "Média do tempo entre a entrada e a última ação no site, incluindo o tempo com a aba aberta em segundo plano.",
+  "Tempo ativo médio": "Média só do tempo em que a aba do site estava visível na tela. É a medida mais fiel de atenção.",
+  "Taxa de rejeição": "% de visitas que viram no máximo uma seção e não clicaram em nada. Quanto menor, melhor.",
+  "Rolagem média": "Até que ponto da página as pessoas rolaram, em média. 100% = chegou ao fim do site.",
+  "Usaram o Raio-X": "Visitas que enviaram uma planilha ou abriram um exemplo no Raio-X dos dados.",
+  "Diagnósticos enviados": "Visitas que concluíram e enviaram o diagnóstico da seção Contato. É a conversão principal do site.",
+  "Taxa de conversão": "Diagnósticos enviados ÷ visitas × 100.",
+  "Visitas no celular": "% das visitas feitas em celular. O número embaixo é a quantidade de visitas.",
+  "Cidades alcançadas": "Cidades diferentes de onde vieram visitas (só de quem aceitou os cookies) e quantos estados.",
+  "Contatos gerados": "Visitas em que a pessoa clicou no WhatsApp, abriu a agenda (Google Agenda, e-mail ou telefone) ou enviou o diagnóstico. Mede o interesse comercial.",
+  "Visitantes que voltam": "% dos visitantes com aceite de cookies que já entraram no site em pelo menos dois dias diferentes, e em quantos dias, em média, voltam.",
+  "Canal que mais converte": "A origem com a maior taxa de contato (contatos ÷ visitas) no período.",
+  "Aceitaram cookies": "% das visitas em que a pessoa clicou em Aceitar no aviso. Só com o aceite a cidade e o IP são gravados.",
+};
+const AJUDA_CARD = {
+  "Visitas por dia": "Linha azul = visitas, linha roxa tracejada = visitantes, barras verdes = diagnósticos enviados (escala da direita). Os números em cima mostram as visitas de cada dia.",
+  "Funil até o diagnóstico": "Quantas visitas passaram por cada etapa até enviar o diagnóstico. O % é sobre o total de visitas. A maior queda mostra onde melhorar.",
+  "De onde vêm as visitas": "Origem de cada visita: link marcado (?utm_source=), site anterior ou app usado. Barras azuis = visitas, verdes = contatos gerados. WhatsApp sem link marcado aparece como Direto.",
+  "Conversão por origem": "Visitas, contatos, % de contato e diagnósticos por origem, meio e campanha do link. Mostra qual canal traz clientes, não só tráfego.",
+  "Aparelhos": "Divisão das visitas por tipo de aparelho: computador (desktop), celular (mobile) e tablet. Número e % em cada fatia.",
+  "Navegadores": "Divisão das visitas por navegador. Número e % em cada fatia.",
+  "Acessos por origem": "Os últimos 100 acessos do período, um por linha. Use o filtro Origem para ver só um canal.",
+  "Acessos e contatos por link": "Os 10 links de entrada mais usados: barras azuis = acessos, verdes = contatos. Passe o mouse para ver o link completo.",
+  "Engajamento por link": "Para os mesmos 10 links: tempo ativo médio (roxo) e taxa de rejeição (vermelho, escala de cima).",
+  "Detalhes por link de acesso": "Uma linha por URL usada para entrar no site, com as etiquetas UTM e o desempenho de cada link. Mesmo conteúdo da view tv_acessos_por_url.",
+  "Seções mais vistas": "% das visitas que chegaram a ver cada seção do site.",
+  "Onde as pessoas saem": "Última seção vista antes de sair, só de quem não enviou o diagnóstico. Mostra onde o interesse se perde.",
+  "Mapa das visitas por estado": "Estados pintados pela métrica escolhida: quanto mais forte o azul, maior o número. Clique num estado para filtrar as cidades.",
+  "Cidades": "Visitas e diagnósticos por cidade. A cidade só é gravada para quem aceitou os cookies.",
+  "Quando as pessoas visitam": "Mapa de calor por dia da semana e hora (Brasília). Quanto mais claro, mais visitas. Ajuda a escolher a hora de postar.",
+  "Raio-X dos dados": "Uso da ferramenta Raio-X: quem testou, planilhas enviadas, exemplos, downloads, antes e depois, cliques e erros.",
+  "Botões e links mais clicados": "Botões e links com mais cliques, a seção onde estão e em quantas visitas foram clicados.",
+  "Diagnósticos enviados": "Lista dos diagnósticos enviados: quando, cidade, origem, aparelho, se usou o Raio-X e minutos até enviar.",
+  "Visitas recentes": "As 25 últimas visitas do período com duração, seções, cliques, rolagem e marcações de Raio-X e diagnóstico.",
+  "Erros no site": "Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.",
+};
+const botaoAjuda = txt => txt ? `<span class="ajuda" tabindex="0" role="img" aria-label="${esc(txt)}" data-ajuda="${esc(txt)}">?</span>` : "";
+document.querySelectorAll("#abaPainel .card h2").forEach(h => {
+  const primeiro = h.firstChild; if (!primeiro || primeiro.nodeType !== 3) return;
+  const titulo = primeiro.textContent.trim(), txt = AJUDA_CARD[titulo]; if (!txt) return;
+  const w = document.createElement("span"); w.className = "tit"; w.innerHTML = esc(titulo) + botaoAjuda(txt);
+  h.replaceChild(w, primeiro); if (w.nextSibling) h.insertBefore(document.createTextNode(" "), w.nextSibling);
+});
+document.addEventListener("mouseover", e => { const a = e.target.closest(".ajuda"); if (a) { const r = a.getBoundingClientRect(); mostrarTip(`<div>${esc(a.dataset.ajuda)}</div>`, r.left, r.bottom); } });
+document.addEventListener("mouseout", e => { if (e.target.closest(".ajuda")) esconderTip(); });
+document.addEventListener("focusin", e => { const a = e.target.closest(".ajuda"); if (a) { const r = a.getBoundingClientRect(); mostrarTip(`<div>${esc(a.dataset.ajuda)}</div>`, r.left, r.bottom); } });
+document.addEventListener("focusout", e => { if (e.target.closest(".ajuda")) esconderTip(); });
+document.addEventListener("click", e => { const a = e.target.closest(".ajuda"); if (a) { e.stopPropagation(); const r = a.getBoundingClientRect(); mostrarTip(`<div>${esc(a.dataset.ajuda)}</div>`, r.left, r.bottom); } else if (!e.target.closest("#mapa")) esconderTip(); });
 function melhorCanal(D) {
   const o = (D.origem || []).filter(x => x.sessoes > 0).map(x => ({ ...x, taxa: 100 * (x.contatos || 0) / x.sessoes }));
   const top = o.filter(x => x.contatos > 0).sort((a, b) => b.taxa - a.taxa || b.contatos - a.contatos)[0];
@@ -261,19 +340,19 @@ function kpis(D) {
     melhorCanal(D),
     ["🍪", "Aceitaram cookies", k.aceite_pct == null ? "—" : nf(k.aceite_pct, 1) + "%", `<span class="var nd">das visitas</span>`, "#fbbf24"],
   ];
-  document.getElementById("kpis").innerHTML = cards.map(([i, t, v, s, c]) => `<div class="kpi" style="--c:${c}"><small>${i} ${t}</small><b>${v}</b>${s}</div>`).join("");
+  document.getElementById("kpis").innerHTML = cards.map(([i, t, v, s, c]) => `<div class="kpi" style="--c:${c}"><small>${i} ${t}${botaoAjuda(AJUDA_KPI[t])}</small><b>${v}</b>${s}</div>`).join("");
 }
 function serie(D) {
   const s = D.serie || [], lab = s.map(x => { const [a, m, d] = x.dia.split("-"); return `${d}/${m}`; });
   grafico("gSerie", { data: { labels: lab, datasets: [
     { type: "line", label: "Visitas", data: s.map(x => x.sessoes), borderColor: "#00b4d8", backgroundColor: "rgba(0,180,216,.15)", fill: true, tension: .3, pointRadius: s.length > 40 ? 0 : 2, yAxisID: "y" },
-    { type: "line", label: "Visitantes", data: s.map(x => x.visitantes), borderColor: "#a78bfa", borderDash: [4, 4], tension: .3, pointRadius: 0, yAxisID: "y" },
-    { type: "bar", label: "Diagnósticos", data: s.map(x => x.conversoes), backgroundColor: "rgba(74,222,128,.75)", borderRadius: 4, yAxisID: "y1", maxBarThickness: 14 } ] },
+    { type: "line", label: "Visitantes", rotulo: false, data: s.map(x => x.visitantes), borderColor: "#a78bfa", borderDash: [4, 4], tension: .3, pointRadius: 0, yAxisID: "y" },
+    { type: "bar", label: "Diagnósticos", posRotulo: "base", data: s.map(x => x.conversoes), backgroundColor: "rgba(74,222,128,.75)", borderRadius: 4, yAxisID: "y1", maxBarThickness: 14 } ] },
     options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } } },
       scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 12 } }, y: { beginAtZero: true, ticks: { precision: 0 } }, y1: { beginAtZero: true, position: "right", grid: { display: false }, ticks: { precision: 0, color: "#4ade80" } } } } });
 }
 function barras(id, rotulos, valores, cor, sufixo = "", horizontal = true) {
-  grafico(id, { type: "bar", data: { labels: rotulos, datasets: [{ data: valores, backgroundColor: cor, borderRadius: 6, maxBarThickness: 26 }] },
+  grafico(id, { type: "bar", data: { labels: rotulos, datasets: [{ data: valores, backgroundColor: cor, borderRadius: 6, maxBarThickness: 26, fmtRotulo: v => nf(v, sufixo ? 1 : 0) + sufixo }] },
     options: { indexAxis: horizontal ? "y" : "x", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${nf(c.raw, sufixo ? 1 : 0)}${sufixo}` } } },
       scales: { x: { beginAtZero: true, grid: { display: !horizontal }, ticks: { precision: 0 } }, y: { grid: { display: false } } } } });
 }
@@ -378,8 +457,8 @@ function porUrl(D) {
     options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, tooltip: dica },
       scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } });
   grafico("gUrlEngaj", { type: "bar", data: { labels: rot, datasets: [
-      { label: "Tempo ativo médio (s)", data: top.map(x => x.tempo_ativo_medio_seg), backgroundColor: "#a78bfa", borderRadius: 6, maxBarThickness: 20, xAxisID: "x" },
-      { label: "Rejeição (%)", data: top.map(x => x.rejeicao_pct), backgroundColor: "#fb7185", borderRadius: 6, maxBarThickness: 20, xAxisID: "x1" } ] },
+      { label: "Tempo ativo médio (s)", fmtRotulo: v => dur(v), data: top.map(x => x.tempo_ativo_medio_seg), backgroundColor: "#a78bfa", borderRadius: 6, maxBarThickness: 20, xAxisID: "x" },
+      { label: "Rejeição (%)", fmtRotulo: v => nf(v, 1) + "%", data: top.map(x => x.rejeicao_pct), backgroundColor: "#fb7185", borderRadius: 6, maxBarThickness: 20, xAxisID: "x1" } ] },
     options: { indexAxis: "y", maintainAspectRatio: false,
       plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
         tooltip: { callbacks: { ...dica.callbacks, label: c => c.datasetIndex ? ` Rejeição: ${nf(c.raw, 1)}%` : ` Tempo ativo médio: ${dur(c.raw)}` } } },
