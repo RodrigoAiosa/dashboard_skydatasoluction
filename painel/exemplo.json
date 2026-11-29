@@ -2325,5 +2325,43 @@
   "total": 27,
   "previa_linkedin": 27,
   "outros": 0
- }
+ },
+ "leads": [
+  {
+   "criado_em": "2026-11-27T13:10:00Z",
+   "status": "novo",
+   "nome": "Maria Exemplo",
+   "empresa": "Loja Exemplo Ltda",
+   "contato": "11900000000",
+   "contato_tipo": "whatsapp",
+   "link_acao": "https://wa.me/5511900000000",
+   "setor": "Varejo",
+   "dor": "Relatórios manuais e planilhas demoradas",
+   "prazo": "Urgente — até 30 dias",
+   "solucao": "Automação de relatórios e processos",
+   "destino": "agenda",
+   "origem": "LinkedIn",
+   "campanha": "raiox_08",
+   "cidade": "São Paulo",
+   "uf": "SP"
+  },
+  {
+   "criado_em": "2026-11-26T18:40:00Z",
+   "status": "contatado",
+   "nome": "João Exemplo",
+   "empresa": "Agro Exemplo S.A.",
+   "contato": "joao@exemplo.com",
+   "contato_tipo": "email",
+   "link_acao": "mailto:joao@exemplo.com",
+   "setor": "Agronegócio",
+   "dor": "Dados espalhados em várias fontes",
+   "prazo": "Próximos 3 meses",
+   "solucao": "Integração de dados e dashboards",
+   "destino": "whatsapp",
+   "origem": "Google",
+   "campanha": null,
+   "cidade": null,
+   "uf": "GO"
+  }
+ ]
 }

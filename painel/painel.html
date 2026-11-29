@@ -147,6 +147,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <section class="card c6"><h2>Botões e links mais clicados</h2><div class="rolar"><table id="tCliques"></table></div></section>
     <section class="card c6"><h2>Diagnósticos enviados</h2><div class="rolar"><table id="tConv"></table></div></section>
 
+    <section class="card c12"><h2>Leads recebidos <span>cópia de segurança no Supabase · nenhum lead se perde se o Make parar</span></h2><div class="rolar" style="max-height:420px"><table id="tLeads"></table></div></section>
     <section class="card c12"><h2>Visitas recentes <span>últimas 25 do período</span></h2><div class="rolar"><table id="tRecentes"></table></div></section>
     <section class="card c12"><h2>Erros no site <span>erros de JavaScript vistos pelos visitantes</span></h2><div class="rolar"><table id="tErros"></table></div></section>
   </div>
@@ -206,6 +207,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>Raio-X dos dados</td><td>Uso da ferramenta: visitas que testaram, planilhas enviadas, exemplos abertos, dashboards e bases baixados, usos do antes e depois, cliques em "painel completo" e erros.</td></tr>
       <tr><td>Botões e links mais clicados</td><td>Os botões e links com mais cliques, a seção onde estão e em quantas visitas foram clicados.</td></tr>
       <tr><td>Diagnósticos enviados</td><td>Lista dos envios: quando, cidade, origem, aparelho, se usou o Raio-X antes e quantos minutos levou da entrada até enviar.</td></tr>
+      <tr><td>Leads recebidos</td><td>Cada diagnóstico enviado pelo site, gravado direto no Supabase (tabela leads), com nome, empresa, contato, setor, dor, prazo, solução sugerida, status e a origem da visita. Funciona como cópia de segurança: o lead fica guardado mesmo se o Make estiver parado. O contato é clicável e abre o WhatsApp ou o e-mail. Para atualizar o status (contatado, proposta, fechado, descartado), edite a coluna status da tabela leads no Supabase.</td></tr>
       <tr><td>Visitas recentes</td><td>As 25 últimas visitas do período com duração, seções vistas, cliques, rolagem e se usou o Raio-X ou enviou o diagnóstico.</td></tr>
       <tr><td>Erros no site</td><td>Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.</td></tr>
     </tbody></table>
@@ -310,6 +312,7 @@ const AJUDA_CARD = {
   "Raio-X dos dados": "Uso da ferramenta Raio-X: quem testou, planilhas enviadas, exemplos, downloads, antes e depois, cliques e erros.",
   "Botões e links mais clicados": "Botões e links com mais cliques, a seção onde estão e em quantas visitas foram clicados.",
   "Diagnósticos enviados": "Lista dos diagnósticos enviados: quando, cidade, origem, aparelho, se usou o Raio-X e minutos até enviar.",
+  "Leads recebidos": "Todos os diagnósticos enviados pelo site, com nome, empresa, contato (clique para abrir o WhatsApp ou o e-mail), setor, dor, prazo, solução sugerida e origem da visita. É uma cópia gravada direto no Supabase: mesmo que o Make pare, nenhum lead se perde.",
   "Visitas recentes": "As 25 últimas visitas do período com duração, seções, cliques, rolagem e marcações de Raio-X e diagnóstico.",
   "Erros no site": "Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.",
 };
@@ -484,6 +487,16 @@ function porUrl(D) {
     { t: "Contatos", n: 1, f: l => nf(l.contatos) }, { t: "% contato", n: 1, f: l => l.acessos ? nf(100 * l.contatos / l.acessos, 1) + "%" : "—" },
     { t: "Diagn.", n: 1, f: l => nf(l.diagnosticos) }, { t: "Último acesso", f: l => dataHora(l.ultimo_acesso) }], u, "Sem acessos no período");
 }
+function leads(D) {
+  const st = { novo: "🆕 novo", contatado: "📞 contatado", proposta: "📄 proposta", fechado: "✅ fechado", descartado: "✖ descartado" };
+  tabela("tLeads", [{ t: "Quando", f: l => dataHora(l.criado_em) }, { t: "Status", f: l => esc(st[l.status] || l.status) },
+    { t: "Nome", f: l => esc(l.nome) }, { t: "Empresa", f: l => esc(l.empresa), titulo: l => l.empresa },
+    { t: "Contato", f: l => l.link_acao && /^(https:\/\/wa\.me\/|mailto:)/.test(l.link_acao) ? `<a href="${esc(l.link_acao)}" target="_blank" rel="noopener" style="color:var(--ac2)">${esc(l.contato)}</a>` : esc(l.contato) },
+    { t: "Setor", f: l => esc(l.setor || "—"), titulo: l => l.setor }, { t: "Dor", f: l => esc(l.dor || "—"), titulo: l => l.dor },
+    { t: "Prazo", f: l => esc(l.prazo || "—") }, { t: "Solução sugerida", f: l => esc(l.solucao || "—"), titulo: l => l.solucao },
+    { t: "Origem", f: l => esc([l.origem, l.campanha].filter(Boolean).join(" · ") || "—") }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }],
+    D.leads, "Nenhum lead recebido no período");
+}
 function avisoRobo(D) {
   const r = D.robos || {}, el = document.getElementById("robo");
   if (!r.total) { el.hidden = true; return; }
@@ -499,7 +512,7 @@ function desenhar(pacote) {
   document.getElementById("atual").textContent = D.gerado_em ? "Atualizado " + new Date(D.gerado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) : "";
   if (!erro && D.exemplo) { e.hidden = false; e.textContent = "ℹ️ Modo de teste: estes números são fictícios (PAINEL_EXEMPLO=1)."; }
   if (erro) return;
-  kpis(D); avisoRobo(D); serie(D); funil(D); calor(D); raiox(D);
+  kpis(D); avisoRobo(D); serie(D); leads(D); funil(D); calor(D); raiox(D);
   const o = D.origem || [];
   grafico("gOrigem", { type: "bar", data: { labels: o.map(x => x.origem), datasets: [
       { label: "Visitas", data: o.map(x => x.sessoes), backgroundColor: "#00b4d8", borderRadius: 6, maxBarThickness: 22 },
