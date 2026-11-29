@@ -29,6 +29,11 @@ main.wrap{padding-top:22px;padding-bottom:40px}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
 .kpi{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--borda);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;min-width:0}
 .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--c,var(--ac));opacity:.14;filter:blur(20px)}
+.robo{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,rgba(251,191,36,.13),rgba(251,191,36,.04));border:1px solid rgba(251,191,36,.45);border-left:4px solid var(--am);border-radius:14px;padding:14px 18px}
+.robo .ic{font-size:1.9rem;line-height:1}
+.robo h3{margin:0 0 4px;font-size:1rem;color:#fde68a}
+.robo p{margin:0;color:var(--txt2);font-size:.86rem;line-height:1.55}
+.robo b.n{color:#fde68a}
 .ajuda{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.28);color:var(--txt2);font:700 10px/1 "Segoe UI",system-ui,sans-serif;cursor:help;flex:0 0 auto;margin-left:6px;vertical-align:middle;text-transform:none;letter-spacing:0;background:rgba(255,255,255,.04)}
 .ajuda:hover,.ajuda:focus{border-color:var(--ac);color:var(--ac);outline:none}
 .card h2 span.tit{display:inline-flex;align-items:center;font-size:inherit;color:inherit;font-weight:inherit}
@@ -110,6 +115,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 <main class="wrap" id="abaPainel">
   <div class="erro" id="erro" hidden></div>
   <section class="kpis" id="kpis" aria-label="Indicadores principais"></section>
+  <section class="robo" id="robo" hidden></section>
 
   <div class="grade">
     <section class="card c8"><h2>Visitas por dia <span>visitas, visitantes e diagnósticos enviados</span></h2><div class="alt"><canvas id="gSerie"></canvas></div></section>
@@ -203,6 +209,11 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>Visitas recentes</td><td>As 25 últimas visitas do período com duração, seções vistas, cliques, rolagem e se usou o Raio-X ou enviou o diagnóstico.</td></tr>
       <tr><td>Erros no site</td><td>Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.</td></tr>
     </tbody></table>
+  </section>
+
+  <section class="card"><h2>🤖 Acessos de robô</h2>
+    <p>Alguns acessos não são pessoas e ficam <b>fora de todos os números</b> do painel. O caso mais comum é o <b>robô de prévia do LinkedIn</b>: quando um post com link é publicado, o LinkedIn abre o site sozinho, de servidores nos EUA (Virgínia), para montar a imagem e o título da prévia. Esses acessos chegam em grupos de 3 ou 4 logo depois de cada post.</p>
+    <p>Como são reconhecidos: acesso dos EUA, com idioma em inglês, sem site anterior e com a janela do navegador exatamente do tamanho da tela (sinal de navegador automatizado). Quando há robôs no período, um aviso amarelo logo abaixo dos cards mostra quantos foram excluídos. No Supabase, eles ficam marcados com <b>eh_bot = true</b> e <b>motivo_bot = previa_linkedin</b>.</p>
   </section>
 
   <section class="card"><h2>Privacidade e o aviso de cookies</h2>
@@ -473,6 +484,14 @@ function porUrl(D) {
     { t: "Contatos", n: 1, f: l => nf(l.contatos) }, { t: "% contato", n: 1, f: l => l.acessos ? nf(100 * l.contatos / l.acessos, 1) + "%" : "—" },
     { t: "Diagn.", n: 1, f: l => nf(l.diagnosticos) }, { t: "Último acesso", f: l => dataHora(l.ultimo_acesso) }], u, "Sem acessos no período");
 }
+function avisoRobo(D) {
+  const r = D.robos || {}, el = document.getElementById("robo");
+  if (!r.total) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<span class="ic">🤖</span><div><h3>${nf(r.total)} acesso(s) de robô excluído(s) dos números neste período</h3>
+    <p>${r.previa_linkedin ? `<b class="n">${nf(r.previa_linkedin)}</b> vieram do <b>robô de prévia do LinkedIn</b>: toda vez que um post com link é publicado, o LinkedIn abre o site automaticamente, de servidores nos EUA (Virgínia), para montar a imagem e o título da prévia. Eles chegam em grupos de 3 ou 4 logo depois de cada post. ` : ""}${r.outros ? `<b class="n">${nf(r.outros)}</b> vieram de outros navegadores automatizados. ` : ""}
+    Esses acessos não são pessoas, por isso <b>não entram</b> em visitas, origens, links, mapa nem em nenhum outro indicador. Como são reconhecidos: acesso dos EUA, em inglês, sem site anterior e com a janela do navegador exatamente do tamanho da tela (sinal de navegador automatizado).</p></div>`;
+}
 function desenhar(pacote) {
   const D = pacote.dados || {}, erro = pacote.erro;
   const e = document.getElementById("erro"); e.hidden = !erro; e.textContent = erro ? "⚠️ " + erro : "";
@@ -480,7 +499,7 @@ function desenhar(pacote) {
   document.getElementById("atual").textContent = D.gerado_em ? "Atualizado " + new Date(D.gerado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) : "";
   if (!erro && D.exemplo) { e.hidden = false; e.textContent = "ℹ️ Modo de teste: estes números são fictícios (PAINEL_EXEMPLO=1)."; }
   if (erro) return;
-  kpis(D); serie(D); funil(D); calor(D); raiox(D);
+  kpis(D); avisoRobo(D); serie(D); funil(D); calor(D); raiox(D);
   const o = D.origem || [];
   grafico("gOrigem", { type: "bar", data: { labels: o.map(x => x.origem), datasets: [
       { label: "Visitas", data: o.map(x => x.sessoes), backgroundColor: "#00b4d8", borderRadius: 6, maxBarThickness: 22 },

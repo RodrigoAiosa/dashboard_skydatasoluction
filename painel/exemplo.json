@@ -2320,5 +2320,10 @@
    "diagnosticos": 3,
    "ultimo_acesso": "2026-11-27T11:00:00Z"
   }
- ]
+ ],
+ "robos": {
+  "total": 27,
+  "previa_linkedin": 27,
+  "outros": 0
+ }
 }
