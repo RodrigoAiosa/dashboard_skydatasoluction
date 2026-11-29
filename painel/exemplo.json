@@ -263,15 +263,18 @@
  "dispositivo": [
   {
    "nome": "celular",
-   "sessoes": 960
+   "sessoes": 960,
+   "contatos": 38
   },
   {
    "nome": "computador",
-   "sessoes": 703
+   "sessoes": 703,
+   "contatos": 30
   },
   {
    "nome": "tablet",
-   "sessoes": 51
+   "sessoes": 51,
+   "contatos": 6
   }
  ],
  "navegador": [
@@ -2363,5 +2366,6 @@
    "cidade": null,
    "uf": "GO"
   }
- ]
+ ],
+ "inicio_dados": "2026-10-01"
 }

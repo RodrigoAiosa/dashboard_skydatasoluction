@@ -40,6 +40,10 @@ main.wrap{padding-top:22px;padding-bottom:40px}
 .kpi small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
 .kpi .sub{display:block;font-size:.74rem;color:var(--mut);margin-top:2px}
 .kpi b{display:block;font-size:1.75rem;line-height:1.2;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.meta{display:block;font-size:.72rem;margin-top:6px;color:var(--mut)}.meta.ok strong{color:var(--ok)}.meta.baixo strong{color:var(--ruim)}
+.metabar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.metabar b{display:block;height:100%;margin:0;border-radius:4px;font-size:0}.metabar.ok b{background:var(--ok)}.metabar.baixo b{background:var(--ruim)}
+.kpi.m-ok{border-color:rgba(74,222,128,.45)}.kpi.m-baixo{border-color:rgba(251,113,133,.45)}
+.resumometas{margin:0;padding:10px 14px;border:1px solid var(--borda);border-radius:12px;background:var(--card);font-size:.85rem;color:var(--txt2)}.resumometas a{color:var(--ac)}
 .var{font-size:.78rem;font-weight:600}.var.up{color:var(--ok)}.var.down{color:var(--ruim)}.var.nd{color:var(--mut);font-weight:400}
 .grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px 18px;min-width:0}
@@ -115,6 +119,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 <main class="wrap" id="abaPainel">
   <div class="erro" id="erro" hidden></div>
   <section class="kpis" id="kpis" aria-label="Indicadores principais"></section>
+  <p class="resumometas" id="resumoMetas"></p>
   <section class="robo" id="robo" hidden></section>
 
   <div class="grade">
@@ -186,6 +191,27 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>🏆 Canal que mais converte</td><td>A origem com a maior taxa de contato (contatos ÷ visitas) no período, com os números ao lado. Aparece "—" enquanto nenhum canal gerou contato.</td></tr>
       <tr><td>🍪 Aceitaram cookies</td><td>% das visitas em que a pessoa clicou em "Aceitar" no aviso. Mostra quanto dos dados de cidade é confiável.</td></tr>
     </tbody></table>
+  </section>
+
+  <section class="card"><h2>🎯 Metas</h2>
+    <p>Metas definidas em <b>29/11/2026</b> para transformar visitas em reuniões e contratos de consultoria. Revisão marcada para <b>29/12/2026</b>, depois de 30 dias de posts e mensagens no LinkedIn.</p>
+    <p>A conta por trás delas: para fechar cerca de <b>2 contratos por mês</b>, com ~25% das reuniões virando contrato e ~45% dos contatos virando reunião, são necessários ~18 contatos. Com o site convertendo 3%, isso pede ~600 visitas por mês. São suposições iniciais: troque pelas taxas reais assim que houver histórico.</p>
+    <p>Cada card com meta mostra a linha <b>🎯 Meta</b>, uma barra de progresso e a borda verde (atingida) ou vermelha (abaixo). As metas de volume (visitas e contatos) são mensais e ficam proporcionais aos dias do período que já têm dados. Exemplo: com 3 dias de dados, a meta de visitas é 600 × 3 ÷ 30 = 60.</p>
+    <table><thead><tr><th>Indicador</th><th>Meta</th><th>Por quê</th></tr></thead><tbody>
+      <tr><td>👥 Visitas</td><td>600 por mês</td><td>Volume que a conta acima pede</td></tr>
+      <tr><td>🎯 Taxa de conversão</td><td>3% ou mais</td><td>Principal indicador de negócio</td></tr>
+      <tr><td>💬 Contatos gerados</td><td>18 por mês</td><td>Cada contato é uma oportunidade de reunião</td></tr>
+      <tr><td>Funil: Chegaram no Contato</td><td>30% das visitas</td><td>Os cases e o contato ficam no fim da página</td></tr>
+      <tr><td>📜 Rolagem média</td><td>50% ou mais</td><td>Mostra se as pessoas chegam aos cases</td></tr>
+      <tr><td>↩️ Taxa de rejeição</td><td>35% ou menos</td><td>Menos gente saindo sem interagir</td></tr>
+      <tr><td>👀 Tempo ativo médio</td><td>2 minutos ou mais</td><td>Quem lê os cases fica mais</td></tr>
+      <tr><td>🔬 Usaram o Raio-X</td><td>10% das visitas</td><td>A ferramenta mostra valor antes da conversa</td></tr>
+      <tr><td>✅ Diagnósticos enviados</td><td>50% de quem começa</td><td>O diagnóstico é o contato mais qualificado</td></tr>
+      <tr><td>🔁 Visitantes que voltam</td><td>25% ou mais</td><td>Decisão B2B leva tempo; voltar é bom sinal</td></tr>
+      <tr><td>🏆 Canal que mais converte</td><td>LinkedIn entre os 2 canais com mais contatos</td><td>Mostra se posts e mensagens trazem clientes</td></tr>
+      <tr><td>📱 Visitas no celular</td><td>Conversão no celular igual ou maior que no computador</td><td>Metade do público está no celular</td></tr>
+    </tbody></table>
+    <p>Sem meta, de propósito: tempo médio na visita (inflado por abas abertas), visitantes únicos, cidades e aceite de cookies.</p>
   </section>
 
   <section class="card"><h2>Gráficos e quadros</h2>
@@ -334,6 +360,70 @@ function melhorCanal(D) {
   return top ? ["🏆", "Canal que mais converte", esc(top.origem), `<span class="var nd">${nf(top.taxa, 1)}% das visitas viram contato (${nf(top.contatos)} de ${nf(top.sessoes)})</span>`, "#fbbf24"]
              : ["🏆", "Canal que mais converte", "—", `<span class="var nd">nenhum contato no período ainda</span>`, "#fbbf24"];
 }
+/* ---------- metas (definidas em 29/11/2026; revisar em 29/12/2026) ----------
+   tipo "min": quanto mais, melhor; "max": quanto menos, melhor.
+   mensal: a meta é por mês e é ajustada aos dias do período que já têm dados. */
+const METAS_DEFINIDAS = "29/11/2026", METAS_REVISAR = "29/12/2026";
+const METAS = {
+  "Visitas":               { tipo: "min", alvo: 600, mensal: true, fmt: v => nf(Math.round(v)), por: "por mês" },
+  "Tempo ativo médio":     { tipo: "min", alvo: 120, fmt: v => dur(v) },
+  "Taxa de rejeição":      { tipo: "max", alvo: 35, fmt: v => nf(v) + "%" },
+  "Rolagem média":         { tipo: "min", alvo: 50, fmt: v => nf(v) + "%" },
+  "Usaram o Raio-X":       { tipo: "min", alvo: 10, fmt: v => nf(v) + "% das visitas" },
+  "Diagnósticos enviados": { tipo: "min", alvo: 50, fmt: v => nf(v) + "% de quem começa" },
+  "Taxa de conversão":     { tipo: "min", alvo: 3, fmt: v => nf(v) + "%" },
+  "Visitas no celular":    { tipo: "min", alvo: 100, fmt: () => "conversão no celular ≥ computador" },
+  "Contatos gerados":      { tipo: "min", alvo: 18, mensal: true, fmt: v => nf(Math.round(v)), por: "por mês" },
+  "Visitantes que voltam": { tipo: "min", alvo: 25, fmt: v => nf(v) + "%" },
+  "Canal que mais converte": { tipo: "min", alvo: 2, fmt: () => "LinkedIn entre os 2 canais com mais contatos" },
+};
+function diasComDados(D) {
+  const ini = D.inicio_dados ? new Date(D.inicio_dados + "T00:00:00-03:00") : null;
+  const desde = ini ? Math.floor((Date.now() - ini.getTime()) / 864e5) + 1 : dias;
+  return Math.max(1, Math.min(dias, desde));
+}
+/* devolve { atual, alvo, ok, texto } ou null quando ainda não dá para medir */
+function medirMeta(t, D) {
+  const m = METAS[t]; if (!m) return null;
+  const k = D.kpis || {}, f = D.funil || {};
+  let atual = null, alvo = m.alvo, extra = "";
+  if (m.mensal) { const dd = diasComDados(D); alvo = m.alvo * dd / 30; extra = dd < 30 ? ` (${nf(m.alvo)} ${m.por}, proporcional a ${dd} dia(s) com dados)` : ` ${m.por}`; }
+  switch (t) {
+    case "Visitas": atual = k.sessoes; break;
+    case "Contatos gerados": atual = k.contatos; break;
+    case "Tempo ativo médio": atual = k.tempo_ativo_medio_seg; break;
+    case "Taxa de rejeição": atual = k.rejeicao_pct; break;
+    case "Rolagem média": atual = k.scroll_medio_pct; break;
+    case "Taxa de conversão": atual = k.conversao_pct; break;
+    case "Visitantes que voltam": atual = k.retorno_pct; break;
+    case "Usaram o Raio-X": atual = k.sessoes ? 100 * (k.sessoes_raiox || 0) / k.sessoes : null; break;
+    case "Diagnósticos enviados":
+      if (!f.comecaram_diagnostico) return { semDados: true, texto: `Meta: ${m.fmt(alvo)} · ninguém começou o diagnóstico ainda` };
+      atual = 100 * (f.enviaram || 0) / f.comecaram_diagnostico; extra = ` (${nf(f.enviaram)} de ${nf(f.comecaram_diagnostico)})`; break;
+    case "Visitas no celular": {
+      const ap = Object.fromEntries((D.dispositivo || []).map(x => [x.nome, x]));
+      const cel = ap.mobile || ap.celular, pc = ap.desktop || ap.computador;
+      if (!cel || !pc || !cel.sessoes || !pc.sessoes || cel.contatos == null) return null;
+      const tc = 100 * cel.contatos / cel.sessoes, tp = 100 * pc.contatos / pc.sessoes;
+      return { ok: tc >= tp, prog: tp ? Math.min(1, tc / tp) : 1, texto: `Meta: ${m.fmt()} · celular ${nf(tc, 1)}% × computador ${nf(tp, 1)}%` };
+    }
+    case "Canal que mais converte": {
+      const o = (D.origem || []).filter(x => x.contatos > 0).sort((a, b) => b.contatos - a.contatos);
+      const pos = o.findIndex(x => /linkedin/i.test(x.origem)) + 1;
+      return { ok: pos > 0 && pos <= 2, prog: pos > 0 && pos <= 2 ? 1 : 0, texto: `Meta: ${m.fmt()} · ${pos ? `LinkedIn está em ${pos}º` : "LinkedIn ainda sem contatos"}` };
+    }
+  }
+  if (atual == null) return null;
+  const ok = m.tipo === "min" ? atual >= alvo : atual <= alvo;
+  const prog = m.tipo === "min" ? (alvo ? Math.min(1, atual / alvo) : 1) : (atual ? Math.min(1, alvo / atual) : 1);
+  const sinal = m.tipo === "min" ? "≥" : "≤";
+  return { ok, prog, texto: `Meta: ${sinal} ${m.fmt(alvo)}${extra}` };
+}
+function blocoMeta(t, D) {
+  const r = medirMeta(t, D); if (!r) return "";
+  if (r.semDados) return `<span class="meta nd">🎯 ${esc(r.texto)}</span>`;
+  return `<span class="meta ${r.ok ? "ok" : "baixo"}">🎯 ${esc(r.texto)} · <strong>${r.ok ? "✔ atingida" : "abaixo"}</strong></span><i class="metabar ${r.ok ? "ok" : "baixo"}"><b style="width:${Math.max(3, Math.round(r.prog * 100))}%"></b></i>`;
+}
 function kpis(D) {
   const k = D.kpis || {}, a = D.kpis_anterior || {};
   const pct = (x, t) => t ? x / t * 100 : null;
@@ -354,7 +444,11 @@ function kpis(D) {
     melhorCanal(D),
     ["🍪", "Aceitaram cookies", k.aceite_pct == null ? "—" : nf(k.aceite_pct, 1) + "%", `<span class="var nd">das visitas</span>`, "#fbbf24"],
   ];
-  document.getElementById("kpis").innerHTML = cards.map(([i, t, v, s, c]) => `<div class="kpi" style="--c:${c}"><small>${i} ${t}${botaoAjuda(AJUDA_KPI[t])}</small><b>${v}</b>${s}</div>`).join("");
+  document.getElementById("kpis").innerHTML = cards.map(([i, t, v, s, c]) => { const mt = blocoMeta(t, D), est = mt ? (mt.includes('meta ok') ? " m-ok" : mt.includes('meta baixo') ? " m-baixo" : "") : "";
+    return `<div class="kpi${est}" style="--c:${c}"><small>${i} ${t}${botaoAjuda(AJUDA_KPI[t])}</small><b>${v}</b>${s}${mt}</div>`; }).join("");
+  const todas = Object.keys(METAS).map(t => medirMeta(t, D)).filter(r => r && !r.semDados), bat = todas.filter(r => r.ok).length;
+  const rm = document.getElementById("resumoMetas");
+  if (rm) rm.innerHTML = `🎯 <strong>${bat} de ${todas.length}</strong> metas atingidas neste período · metas definidas em ${METAS_DEFINIDAS}, revisão marcada para <strong>${METAS_REVISAR}</strong> · <a href="#sumario" data-ir-sumario>ver as metas</a>`;
 }
 function serie(D) {
   const s = D.serie || [], lab = s.map(x => { const [a, m, d] = x.dia.split("-"); return `${d}/${m}`; });
@@ -377,7 +471,7 @@ function rosca(id, itens) {
 function funil(D) {
   const f = D.funil || {}, base = f.visitas || 0;
   const et = [["Visitas", f.visitas], ["Viram alguma seção", f.viram_secao], ["Chegaram no Contato", f.viram_contato], ["Começaram o diagnóstico", f.comecaram_diagnostico], ["Responderam as perguntas", f.concluiram_perguntas], ["Enviaram o diagnóstico", f.enviaram]];
-  document.getElementById("funil").innerHTML = et.map(([t, v]) => `<div><span>${t}</span><i><b style="width:${base ? Math.max(2, v / base * 100) : 0}%"></b></i><em>${nf(v)}<small>${base ? nf(v / base * 100, 1) + "%" : "—"}</small></em></div>`).join("");
+  document.getElementById("funil").innerHTML = et.map(([t, v]) => `<div><span>${t}${t === "Chegaram no Contato" && base ? `<small class="meta ${v / base >= .3 ? "ok" : "baixo"}">🎯 meta 30% · <strong>${v / base >= .3 ? "✔ atingida" : "abaixo"}</strong></small>` : ""}</span><i><b style="width:${base ? Math.max(2, v / base * 100) : 0}%"></b></i><em>${nf(v)}<small>${base ? nf(v / base * 100, 1) + "%" : "—"}</small></em></div>`).join("");
 }
 function calor(D) {
   const m = {}; let mx = 0; (D.hora || []).forEach(x => { m[x.dia_semana + "-" + x.hora] = x.sessoes; mx = Math.max(mx, x.sessoes); });
@@ -539,6 +633,7 @@ async function carregar() {
 }
 document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
 document.getElementById("btAtualizar").addEventListener("click", carregar);
+document.addEventListener("click", e => { if (e.target.closest("[data-ir-sumario]")) { e.preventDefault(); abrirAba("sumario"); } });
 function abrirAba(a) {
   document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("on", b.dataset.aba === a));
   document.getElementById("abaPainel").hidden = a !== "painel"; document.getElementById("abaSumario").hidden = a !== "sumario";
