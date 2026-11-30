@@ -20,6 +20,12 @@ header{position:sticky;top:0;z-index:1000;background:rgba(6,9,15,.86);backdrop-f
 .periodo{display:flex;background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:3px}
 .periodo button{background:none;border:0;color:var(--txt2);padding:7px 12px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
 .periodo button.on{background:var(--ac);color:#031018}
+.datas{display:flex;gap:6px;background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:3px}
+.datas select{background:transparent;border:0;border-radius:9px;color:var(--txt2);font:inherit;font-weight:600;padding:7px 8px;cursor:pointer}
+.datas select:disabled{opacity:.45;cursor:default}
+.datas select option{background:#0d1320;color:#e8f4ff}
+.datas.on{border-color:var(--ac)}.datas.on select:not(:disabled){color:var(--txt)}
+.datas select:focus-visible{outline:2px solid var(--ac)}
 .btn{background:var(--card);border:1px solid var(--borda);color:var(--txt2);padding:8px 13px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:rgba(0,180,216,.5);color:var(--txt)}
 .atual{font-size:.75rem;color:var(--mut)}
@@ -110,6 +116,11 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <div class="periodo" role="group" aria-label="Período">
       <button data-dias="7">7 dias</button><button data-dias="30">30 dias</button><button data-dias="90">90 dias</button><button data-dias="365">12 meses</button>
     </div>
+    <div class="datas" role="group" aria-label="Período por data">
+      <select id="fAno" aria-label="Ano"></select>
+      <select id="fMes" aria-label="Mês"></select>
+      <select id="fDia" aria-label="Dia"></select>
+    </div>
     <button class="btn" id="btAtualizar" type="button">⟳ Atualizar</button>
     <span class="atual" id="atual"></span>
     <a class="btn" href="/sair">Sair</a>
@@ -161,8 +172,8 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 
 <main class="wrap sum" id="abaSumario" hidden>
   <section class="card"><h2>O que é este painel</h2>
-    <p>Ele mostra como as pessoas usam o site <b>skydatasolution.com.br</b>: quantas entram, de onde vêm, o que veem, onde clicam e quantas chegam a enviar o diagnóstico. Os dados ficam no Supabase e o painel lê o resumo do período escolhido (7, 30, 90 dias ou 12 meses). Robôs são excluídos de todos os números.</p>
-    <p>Os cards comparam o período escolhido com o período anterior de mesmo tamanho. Exemplo: em "30 dias", compara os últimos 30 dias com os 30 dias antes deles. Seta verde é melhora, vermelha é piora (na rejeição, cair é bom).</p>
+    <p>Ele mostra como as pessoas usam o site <b>skydatasolution.com.br</b>: quantas entram, de onde vêm, o que veem, onde clicam e quantas chegam a enviar o diagnóstico. Os dados ficam no Supabase e o painel lê o resumo do período escolhido: os últimos 7, 30, 90 dias ou 12 meses, ou um ano, mês ou dia específico pelos filtros Ano, Mês e Dia. Robôs são excluídos de todos os números.</p>
+    <p>Os cards comparam o período escolhido com o período anterior de mesmo tamanho. Exemplo: em "30 dias", compara os últimos 30 dias com os 30 dias antes deles; em "novembro de 2026", compara com os 30 dias antes de 1º de novembro; num dia, compara com o dia anterior. Seta verde é melhora, vermelha é piora (na rejeição, cair é bom).</p>
   </section>
 
   <section class="card"><h2>Visitas × Visitantes</h2>
@@ -296,7 +307,9 @@ Chart.register({ id: "rotulos", afterDatasetsDraw(chart) {
 Chart.defaults.layout.padding = { top: 16, right: 34 };
 const graficos = {};
 function grafico(id, cfg) { if (graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
-let dias = +(new URLSearchParams(location.search).get("dias")) || 30, GEO = null, ultimo = null, ufSel = "";
+const URLP = new URLSearchParams(location.search);
+let sel = { ano: URLP.get("ano") || "", mes: URLP.get("ano") && URLP.get("mes") || "", dia: URLP.get("ano") && URLP.get("mes") && URLP.get("dia") || "" };
+let dias = +(URLP.get("dias")) || 30, GEO = null, ultimo = null, ufSel = "";
 
 function variacao(a, b, inverso) {
   if (a == null || b == null || !b) return `<span class="var nd">sem base anterior</span>`;
@@ -379,6 +392,11 @@ const METAS = {
   "Canal que mais converte": { tipo: "min", alvo: 2, fmt: () => "LinkedIn entre os 2 canais com mais contatos" },
 };
 function diasComDados(D) {
+  const dia = t => Date.parse(t + "T00:00:00-03:00") / 864e5;
+  if (D.inicio && D.fim) { // período escolhido ∩ [início da telemetria, hoje]
+    const a = Math.max(dia(D.inicio), D.inicio_dados ? dia(D.inicio_dados) : -Infinity), b = Math.min(dia(D.fim), dia(hojeSP()));
+    return Math.max(1, Math.round(b - a) + 1);
+  }
   const ini = D.inicio_dados ? new Date(D.inicio_dados + "T00:00:00-03:00") : null;
   const desde = ini ? Math.floor((Date.now() - ini.getTime()) / 864e5) + 1 : dias;
   return Math.max(1, Math.min(dias, desde));
@@ -603,8 +621,10 @@ function avisoRobo(D) {
 function desenhar(pacote) {
   const D = pacote.dados || {}, erro = pacote.erro;
   const e = document.getElementById("erro"); e.hidden = !erro; e.textContent = erro ? "⚠️ " + erro : "";
-  document.querySelectorAll(".periodo button").forEach(b => b.classList.toggle("on", +b.dataset.dias === dias));
-  document.getElementById("atual").textContent = D.gerado_em ? "Atualizado " + new Date(D.gerado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) : "";
+  document.querySelectorAll(".periodo button").forEach(b => b.classList.toggle("on", !sel.ano && +b.dataset.dias === dias));
+  if (D.inicio_dados) { const a0 = +String(D.inicio_dados).slice(0, 4); if (a0 && a0 !== anoInicial) { anoInicial = a0; montarDatas(); } }
+  const hora = D.gerado_em ? "Atualizado " + new Date(D.gerado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) : "";
+  document.getElementById("atual").textContent = (sel.ano ? rotuloPeriodo() + " · " : "") + hora;
   if (!erro && D.exemplo) { e.hidden = false; e.textContent = "ℹ️ Modo de teste: estes números são fictícios (PAINEL_EXEMPLO=1)."; }
   if (erro) return;
   kpis(D); avisoRobo(D); serie(D); leads(D); funil(D); calor(D); raiox(D);
@@ -626,26 +646,69 @@ function desenhar(pacote) {
     { t: "", f: l => (l.usou_raiox ? `<span class="tag rx">Raio-X</span> ` : "") + (l.converteu ? `<span class="tag ok">diagnóstico</span>` : "") }], D.recentes, "Sem visitas no período");
   tabela("tErros", [{ t: "Mensagem", f: l => esc(l.mensagem || "—"), titulo: l => l.mensagem }, { t: "Arquivo", f: l => esc(l.arquivo || "—") }, { t: "Ocorrências", n: 1, f: l => nf(l.ocorrencias) }, { t: "Última vez", f: l => dataHora(l.ultima) }], D.erros, "Nenhum erro no período 🎉");
 }
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const hojeSP = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); // AAAA-MM-DD
+let anoInicial = 2026;
+function consulta() {
+  if (!sel.ano) return `dias=${dias}`;
+  return `ano=${sel.ano}` + (sel.mes ? `&mes=${sel.mes}` : "") + (sel.mes && sel.dia ? `&dia=${sel.dia}` : "");
+}
+function rotuloPeriodo() {
+  if (!sel.ano) return "";
+  if (!sel.mes) return `ano de ${sel.ano}`;
+  if (!sel.dia) return `${MESES.at(+sel.mes - 1)} de ${sel.ano}`;
+  return `${String(sel.dia).padStart(2, "0")}/${String(sel.mes).padStart(2, "0")}/${sel.ano}`;
+}
+function montarDatas() {
+  const [ah, mh, dh] = hojeSP().split("-").map(Number);
+  const opt = (v, t, on) => `<option value="${v}"${on ? " selected" : ""}>${t}</option>`;
+  let anos = ""; for (let a = ah; a >= anoInicial; a--) anos += opt(a, a, String(a) === sel.ano);
+  document.getElementById("fAno").innerHTML = opt("", "Ano", !sel.ano) + anos;
+  const ultMes = sel.ano && +sel.ano === ah ? mh : 12;
+  let meses = ""; for (let m = 1; m <= ultMes; m++) meses += opt(m, MESES.at(m - 1).replace(/^./, c => c.toUpperCase()), String(m) === sel.mes);
+  const fMes = document.getElementById("fMes"); fMes.innerHTML = opt("", sel.ano ? "Todos os meses" : "Mês", !sel.mes) + meses; fMes.disabled = !sel.ano;
+  const nDias = sel.mes ? new Date(+sel.ano, +sel.mes, 0).getDate() : 0;
+  const ultDia = sel.mes && +sel.ano === ah && +sel.mes === mh ? dh : nDias;
+  let ds = ""; for (let d = 1; d <= ultDia; d++) ds += opt(d, String(d).padStart(2, "0"), String(d) === sel.dia);
+  const fDia = document.getElementById("fDia"); fDia.innerHTML = opt("", sel.mes ? "Todos os dias" : "Dia", !sel.dia) + ds; fDia.disabled = !sel.mes;
+  document.querySelector(".datas").classList.toggle("on", !!sel.ano);
+}
+function aplicarDatas() {
+  if (!sel.ano) { sel.mes = sel.dia = ""; }
+  if (!sel.mes) sel.dia = "";
+  montarDatas();
+  history.replaceState(null, "", `?${consulta()}${location.hash}`);
+  carregar();
+}
+["fAno", "fMes", "fDia"].forEach(id => document.getElementById(id).addEventListener("change", e => {
+  const k = { fAno: "ano", fMes: "mes", fDia: "dia" }[id];
+  sel[k] = e.target.value;
+  if (k === "ano") { sel.mes = ""; sel.dia = ""; }
+  if (k === "mes") sel.dia = "";
+  aplicarDatas();
+}));
 async function carregar() {
   const b = document.getElementById("btAtualizar"); b.disabled = true;
-  try { const r = await fetch(`/api/dados?dias=${dias}`, { cache: "no-store" }); if (r.status === 401) return location.reload(); desenhar(await r.json()); }
+  try { const r = await fetch(`/api/dados?${consulta()}`, { cache: "no-store" }); if (r.status === 401) return location.reload(); desenhar(await r.json()); }
   catch (e) { desenhar({ erro: "Não consegui atualizar: " + e.message }); }
   finally { b.disabled = false; }
 }
-document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; history.replaceState(null, "", `?dias=${dias}`); carregar(); }));
+document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; sel = { ano: "", mes: "", dia: "" }; montarDatas(); history.replaceState(null, "", `?dias=${dias}${location.hash}`); carregar(); }));
 document.getElementById("btAtualizar").addEventListener("click", carregar);
 document.addEventListener("click", e => { if (e.target.closest("[data-ir-sumario]")) { e.preventDefault(); abrirAba("sumario"); } });
 function abrirAba(a) {
   document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("on", b.dataset.aba === a));
   document.getElementById("abaPainel").hidden = a !== "painel"; document.getElementById("abaSumario").hidden = a !== "sumario";
   document.querySelector(".periodo").style.display = a === "painel" ? "" : "none";
+  document.querySelector(".datas").style.display = a === "painel" ? "" : "none";
   if (location.hash !== "#" + a) history.replaceState(null, "", location.search + (a === "sumario" ? "#sumario" : ""));
   scrollTo(0, 0);
 }
 document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
 if (location.hash === "#sumario") abrirAba("sumario");
 setInterval(() => { if (!document.hidden) carregar(); }, 60000);
-if (INICIAL && (INICIAL.dados || {}).dias == dias) desenhar(INICIAL); else carregar();
+montarDatas();
+if (INICIAL) desenhar(INICIAL); else carregar();
 </script>
 </body>
 </html>

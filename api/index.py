@@ -2,7 +2,7 @@
 
 Função Python da Vercel. Rotas (todas passam por aqui pelo vercel.json):
   GET  /              painel (pede a senha se não estiver logado)
-  GET  /api/dados     JSON com os números (?dias=7|30|90|365), usado na atualização automática
+  GET  /api/dados     JSON com os números (?dias=7|30|90|365 ou ?ano=AAAA[&mes=MM[&dia=DD]]), usado na atualização automática
   POST /entrar        confere a senha e grava o cookie de sessão
   GET  /sair          apaga o cookie
 
@@ -41,7 +41,25 @@ def _ler(nome):
         return f.read()
 
 
-def buscar_dados(dias):
+def periodo_por_data(ano, mes=None, dia=None):
+    """Ano, ano+mês ou ano+mês+dia → (início, fim) como datas ISO; None se inválido."""
+    import calendar, datetime
+    try:
+        ano = int(ano)
+        if not 2020 <= ano <= 2100:
+            return None
+        if not mes:
+            return f"{ano}-01-01", f"{ano}-12-31"
+        mes = int(mes)
+        if not dia:
+            return f"{ano}-{mes:02d}-01", f"{ano}-{mes:02d}-{calendar.monthrange(ano, mes)[1]:02d}"
+        d = datetime.date(ano, mes, int(dia)).isoformat()
+        return d, d
+    except (ValueError, TypeError):
+        return None
+
+
+def buscar_dados(dias, inicio=None, fim=None):
     """Chama a função painel_resumo no Supabase (ou lê o exemplo local em modo de teste)."""
     if os.environ.get("PAINEL_EXEMPLO") == "1":
         return json.loads(_ler("exemplo.json"))
@@ -53,7 +71,7 @@ def buscar_dados(dias):
         cab["Authorization"] = f"Bearer {chave}"  # chave antiga (JWT); a nova sb_secret_ vai só no apikey
     req = urllib.request.Request(
         f"{SUPABASE_URL}/rest/v1/rpc/painel_resumo",
-        data=json.dumps({"p_dias": dias}).encode(),
+        data=json.dumps({"p_dias": dias, "p_inicio": inicio, "p_fim": fim}).encode(),
         headers=cab,
         method="POST",
     )
@@ -127,8 +145,10 @@ class handler(BaseHTTPRequestHandler):
                 return self._enviar(401, json.dumps({"erro": "não autorizado"}), "application/json")
             return self._login()
         dias = self._dias(query)
+        q = urllib.parse.parse_qs(query)
+        per = periodo_por_data(q["ano"][0], q.get("mes", [None])[0], q.get("dia", [None])[0]) if q.get("ano") else None
         try:
-            dados = buscar_dados(dias)
+            dados = buscar_dados(dias, *(per or (None, None)))
             erro = ""
         except Exception as e:  # mostra o problema no painel em vez de uma página em branco
             dados, erro = {"dias": dias}, str(e)
