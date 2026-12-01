@@ -50,6 +50,7 @@ main.wrap{padding-top:22px;padding-bottom:40px}
 .meta{display:block;font-size:.72rem;margin-top:6px;color:var(--mut)}.meta.ok strong{color:var(--ok)}.meta.baixo strong{color:var(--ruim)}
 .metabar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.metabar b{display:block;height:100%;margin:0;border-radius:4px;font-size:0}.metabar.ok b{background:var(--ok)}.metabar.baixo b{background:var(--ruim)}
 .kpi.m-ok{border-color:rgba(74,222,128,.45)}.kpi.m-baixo{border-color:rgba(251,113,133,.45)}
+.faixa-teste{margin:0;padding:10px 14px;border-radius:12px;border:1px dashed #f59e0b;background:rgba(245,158,11,.12);color:#fde68a;font-size:.88rem}.faixa-teste code{color:#fff}
 .resumometas{margin:0;padding:10px 14px;border:1px solid var(--borda);border-radius:12px;background:var(--card);font-size:.85rem;color:var(--txt2)}.resumometas a{color:var(--ac)}
 .var{font-size:.78rem;font-weight:600}.var.up{color:var(--ok)}.var.down{color:var(--ruim)}.var.nd{color:var(--mut);font-weight:400}
 .grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
@@ -130,6 +131,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
 
 <main class="wrap" id="abaPainel">
   <div class="erro" id="erro" hidden></div>
+  <p class="faixa-teste" id="faixaTeste" hidden>🧪 <strong>Modo de teste:</strong> as contagens estão multiplicadas por 1042. Porcentagens, tempos e médias continuam reais. Para ver os números verdadeiros, tire <code>teste=1</code> do endereço.</p>
   <section class="kpis" id="kpis" aria-label="Indicadores principais"></section>
   <p class="resumometas" id="resumoMetas"></p>
   <section class="robo" id="robo" hidden></section>
@@ -618,8 +620,29 @@ function avisoRobo(D) {
     <p>${r.previa_linkedin ? `<b class="n">${nf(r.previa_linkedin)}</b> vieram do <b>robô de prévia do LinkedIn</b>: toda vez que um post com link é publicado, o LinkedIn abre o site automaticamente, de servidores nos EUA (Virgínia), para montar a imagem e o título da prévia. Eles chegam em grupos de 3 ou 4 logo depois de cada post. ` : ""}${r.outros ? `<b class="n">${nf(r.outros)}</b> vieram de outros navegadores automatizados. ` : ""}
     Esses acessos não são pessoas, por isso <b>não entram</b> em visitas, origens, links, mapa nem em nenhum outro indicador. Como são reconhecidos: acesso dos EUA, em inglês, sem site anterior e com a janela do navegador exatamente do tamanho da tela (sinal de navegador automatizado).</p></div>`;
 }
+/* ── modo de teste: multiplica as contagens só quando o endereço tem ?teste=1 ── */
+const MULT_TESTE = 1042;
+const MODO_TESTE = URLP.get("teste") === "1";
+// só contagens; porcentagens, tempos, médias, datas e coordenadas ficam como estão
+const CONTAGENS = new Set(["sessoes", "visitantes", "paginas", "conversoes", "contatos", "contatos_agenda", "contatos_diagnostico", "contatos_whatsapp", "mobile", "sessoes_raiox", "recorrentes", "novos", "visitantes_com_aceite", "cliques", "acessos", "raiox", "diagnosticos", "visitas", "viram_secao", "viram_contato", "comecaram_diagnostico", "concluiram_perguntas", "enviaram", "planilhas", "exemplos", "dashboards", "bases", "antes_depois", "cta", "erros", "ocorrencias", "total", "previa_linkedin", "outros"]);
+const POR_VISITA = new Set(["recentes", "acessos", "conversoes", "leads"]); // listas de visitas individuais: não multiplicar
+function multiplicar(o) {
+  if (Array.isArray(o)) return o.map(multiplicar);
+  if (!o || typeof o !== "object") return o;
+  const r = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (Array.isArray(v) && POR_VISITA.has(k)) r[k] = v;
+    else if (typeof v === "number" && CONTAGENS.has(k)) r[k] = v * MULT_TESTE;
+    else r[k] = multiplicar(v);
+  }
+  return r;
+}
+const sufixoTeste = () => (MODO_TESTE ? "&teste=1" : "");
 function desenhar(pacote) {
+  if (MODO_TESTE && pacote.dados) pacote = { ...pacote, dados: multiplicar(pacote.dados) };
   const D = pacote.dados || {}, erro = pacote.erro;
+  const faixa = document.getElementById("faixaTeste");
+  if (faixa) faixa.hidden = !MODO_TESTE;
   const e = document.getElementById("erro"); e.hidden = !erro; e.textContent = erro ? "⚠️ " + erro : "";
   document.querySelectorAll(".periodo button").forEach(b => b.classList.toggle("on", !sel.ano && +b.dataset.dias === dias));
   if (D.inicio_dados) { const a0 = +String(D.inicio_dados).slice(0, 4); if (a0 && a0 !== anoInicial) { anoInicial = a0; montarDatas(); } }
@@ -677,7 +700,7 @@ function aplicarDatas() {
   if (!sel.ano) { sel.mes = sel.dia = ""; }
   if (!sel.mes) sel.dia = "";
   montarDatas();
-  history.replaceState(null, "", `?${consulta()}${location.hash}`);
+  history.replaceState(null, "", `?${consulta()}${sufixoTeste()}${location.hash}`);
   carregar();
 }
 ["fAno", "fMes", "fDia"].forEach(id => document.getElementById(id).addEventListener("change", e => {
@@ -693,7 +716,7 @@ async function carregar() {
   catch (e) { desenhar({ erro: "Não consegui atualizar: " + e.message }); }
   finally { b.disabled = false; }
 }
-document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; sel = { ano: "", mes: "", dia: "" }; montarDatas(); history.replaceState(null, "", `?dias=${dias}${location.hash}`); carregar(); }));
+document.querySelectorAll(".periodo button").forEach(b => b.addEventListener("click", () => { dias = +b.dataset.dias; sel = { ano: "", mes: "", dia: "" }; montarDatas(); history.replaceState(null, "", `?dias=${dias}${sufixoTeste()}${location.hash}`); carregar(); }));
 document.getElementById("btAtualizar").addEventListener("click", carregar);
 document.addEventListener("click", e => { if (e.target.closest("[data-ir-sumario]")) { e.preventDefault(); abrirAba("sumario"); } });
 function abrirAba(a) {
