@@ -82,7 +82,32 @@ def buscar_dados(dias, inicio=None, fim=None):
         raise RuntimeError(f"Supabase respondeu {e.code}: {e.read().decode()[:200]}")
 
 
-ROTAS = {"/entrar": "entrar", "/sair": "sair", "/api/dados": "dados", "/favicon.ico": "robots", "/robots.txt": "robots", "/brasil-uf.json": "geo"}
+UUID_RE = __import__("re").compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def marcar_contato(lead_id, marcado):
+    """Marca/desmarca o contato de um lead (função lead_marcar_contato: só mexe em status e contatado_em)."""
+    if os.environ.get("PAINEL_EXEMPLO") == "1":
+        return {"id": lead_id, "status": "contatado" if marcado else "novo", "contatado_em": None}
+    chave = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not chave:
+        raise RuntimeError("Falta configurar SUPABASE_SECRET_KEY nas variáveis de ambiente da Vercel.")
+    cab = {"apikey": chave, "Content-Type": "application/json"}
+    if not chave.startswith("sb_"):
+        cab["Authorization"] = f"Bearer {chave}"
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/rpc/lead_marcar_contato",
+        data=json.dumps({"p_id": lead_id, "p_marcado": bool(marcado)}).encode(),
+        headers=cab, method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Supabase respondeu {e.code}: {e.read().decode()[:200]}")
+
+
+ROTAS = {"/entrar": "entrar", "/api/contato": "contato", "/sair": "sair", "/api/dados": "dados", "/favicon.ico": "robots", "/robots.txt": "robots", "/brasil-uf.json": "geo"}
 
 
 class handler(BaseHTTPRequestHandler):
@@ -132,6 +157,30 @@ class handler(BaseHTTPRequestHandler):
         return d if d in PERIODOS else 30
 
     # ── rotas ──
+    def _contato(self):
+        """Check "contato feito" do quadro Leads para retomar: exige login e pedido vindo do próprio painel."""
+        js = "application/json"
+        if not self._logado():
+            return self._enviar(401, json.dumps({"erro": "faça login de novo"}), js)
+        origem = self.headers.get("Origin") or ""
+        host = self.headers.get("Host") or ""
+        if origem and urllib.parse.urlparse(origem).netloc != host:
+            return self._enviar(403, json.dumps({"erro": "origem não permitida"}), js)
+        if self.headers.get("X-Painel") != "1":
+            return self._enviar(403, json.dumps({"erro": "pedido inválido"}), js)
+        tam = min(int(self.headers.get("Content-Length") or 0), 500)
+        try:
+            corpo = json.loads(self.rfile.read(tam).decode() or "{}")
+            lead_id, marcado = str(corpo.get("id", "")).lower(), corpo.get("marcado")
+        except (ValueError, AttributeError):
+            return self._enviar(400, json.dumps({"erro": "corpo inválido"}), js)
+        if not UUID_RE.match(lead_id) or not isinstance(marcado, bool):
+            return self._enviar(400, json.dumps({"erro": "dados inválidos"}), js)
+        try:
+            return self._enviar(200, json.dumps({"lead": marcar_contato(lead_id, marcado)}, default=str), js)
+        except Exception as e:  # noqa: BLE001
+            return self._enviar(502, json.dumps({"erro": str(e)[:200]}), js)
+
     def do_GET(self):
         rota, query = self._rota()
         if rota == "sair":
@@ -158,6 +207,8 @@ class handler(BaseHTTPRequestHandler):
         return self._enviar(200, _ler("painel.html").replace("/*__DADOS__*/null", corpo))
 
     def do_POST(self):
+        if self._rota()[0] == "contato":
+            return self._contato()
         if self._rota()[0] != "entrar":
             return self._enviar(404, "não encontrado", "text/plain; charset=utf-8")
         tam = min(int(self.headers.get("Content-Length") or 0), 2000)

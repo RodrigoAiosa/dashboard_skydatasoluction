@@ -50,6 +50,10 @@ main.wrap{padding-top:22px;padding-bottom:40px}
 .meta{display:block;font-size:.72rem;margin-top:6px;color:var(--mut)}.meta.ok strong{color:var(--ok)}.meta.baixo strong{color:var(--ruim)}
 .metabar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.metabar b{display:block;height:100%;margin:0;border-radius:4px;font-size:0}.metabar.ok b{background:var(--ok)}.metabar.baixo b{background:var(--ruim)}
 .kpi.m-ok{border-color:rgba(74,222,128,.45)}.kpi.m-baixo{border-color:rgba(251,113,133,.45)}
+.ck{display:inline-flex;cursor:pointer}.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.ck span{width:22px;height:22px;border-radius:6px;border:2px solid var(--txt2);display:grid;place-items:center;transition:.15s}
+.ck input:checked+span{background:var(--ok);border-color:var(--ok)}.ck input:checked+span::after{content:"✓";color:#031018;font-weight:800;font-size:14px}
+.ck input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}.ck input:disabled+span{opacity:.5}
 .faixa-teste{margin:0;padding:10px 14px;border-radius:12px;border:1px dashed #f59e0b;background:rgba(245,158,11,.12);color:#fde68a;font-size:.88rem}.faixa-teste code{color:#fff}
 .resumometas{margin:0;padding:10px 14px;border:1px solid var(--borda);border-radius:12px;background:var(--card);font-size:.85rem;color:var(--txt2)}.resumometas a{color:var(--ac)}
 .var{font-size:.78rem;font-weight:600}.var.up{color:var(--ok)}.var.down{color:var(--ruim)}.var.nd{color:var(--mut);font-weight:400}
@@ -248,7 +252,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>Raio-X dos dados</td><td>Uso da ferramenta: visitas que testaram, planilhas enviadas, exemplos abertos, dashboards e bases baixados, usos do antes e depois, cliques em "painel completo" e erros.</td></tr>
       <tr><td>Botões e links mais clicados</td><td>Os botões e links com mais cliques, a seção onde estão e em quantas visitas foram clicados.</td></tr>
       <tr><td>Diagnósticos enviados</td><td>Lista dos envios: quando, cidade, origem, aparelho, se usou o Raio-X antes e quantos minutos levou da entrada até enviar.</td></tr>
-      <tr><td>Leads para retomar</td><td>Todos os leads que <b>não</b> marcaram o prazo como "Urgente" no diagnóstico (marcaram "1 a 3 meses" ou "ainda estou planejando"). Para eles o site não oferece a Google Agenda, então a reunião precisa partir de você. A tabela ignora o filtro de período, para nenhum lead ficar esquecido. A coluna Esperando conta os dias desde o envio: verde no mesmo dia, amarelo a partir de 1 dia e vermelho a partir de 3 dias, enquanto o status não for fechado ou descartado. O contato é clicável e abre o WhatsApp ou o e-mail.</td></tr>
+      <tr><td>Leads para retomar</td><td>Todos os leads que <b>não</b> marcaram o prazo como "Urgente" no diagnóstico (marcaram "1 a 3 meses" ou "ainda estou planejando"). Para eles o site não oferece a Google Agenda, então a reunião precisa partir de você. A tabela ignora o filtro de período, para nenhum lead ficar esquecido. Na primeira coluna fica o check <b>Contato feito</b>: um clique grava que você já falou com a pessoa (status vira "contatado" e a data fica registrada); desmarcar desfaz. Quem ainda não teve contato aparece no topo. A coluna Esperando conta os dias desde o envio: verde no mesmo dia, amarelo a partir de 1 dia e vermelho a partir de 3 dias, enquanto o status não for fechado ou descartado. O contato é clicável e abre o WhatsApp ou o e-mail.</td></tr>
       <tr><td>Leads recebidos</td><td>Cada diagnóstico enviado pelo site, gravado direto no Supabase (tabela leads), com nome, empresa, contato, setor, dor, prazo, solução sugerida, status e a origem da visita. Funciona como cópia de segurança: o lead fica guardado mesmo se o Make estiver parado. O contato é clicável e abre o WhatsApp ou o e-mail. Para atualizar o status (contatado, proposta, fechado, descartado), edite a coluna status da tabela leads no Supabase.</td></tr>
       <tr><td>Visitas recentes</td><td>As 25 últimas visitas do período com duração, seções vistas, cliques, rolagem e se usou o Raio-X ou enviou o diagnóstico.</td></tr>
       <tr><td>Erros no site</td><td>Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.</td></tr>
@@ -616,12 +620,17 @@ function leads(D) {
 }
 function leadsRetomar(D) {
   const st = { novo: "🆕 novo", contatado: "📞 contatado", proposta: "📄 proposta", fechado: "✅ fechado", descartado: "✖ descartado" };
-  const lista = D.leads_retomar || [], abertos = lista.filter(l => !["fechado", "descartado"].includes(l.status));
-  const espera = l => { const n = +l.dias_esperando || 0, aberto = !["fechado", "descartado"].includes(l.status);
+  const feito = l => !!l.contatado_em || ["contatado", "proposta", "fechado", "descartado"].includes(l.status);
+  // quem ainda não teve contato vem primeiro; dentro de cada grupo, o mais recente no topo
+  const lista = [...(D.leads_retomar || [])].sort((a, b) => feito(a) - feito(b) || String(b.criado_em).localeCompare(String(a.criado_em)));
+  const abertos = lista.filter(l => !feito(l));
+  const check = l => `<label class="ck" title="${feito(l) ? "Desmarcar contato" : "Marcar que já entrei em contato"}"><input type="checkbox" data-lead="${esc(l.id || "")}" ${feito(l) ? "checked" : ""} ${l.id ? "" : "disabled"} aria-label="Contato feito com ${esc(l.nome)}"><span></span></label>`;
+  const espera = l => { if (feito(l)) { const d = l.dias_desde_contato; return `<span style="color:var(--ok)">✔ contatado${l.contatado_em ? " em " + dataHora(l.contatado_em).split(",")[0] : ""}</span>`; }
+    const n = +l.dias_esperando || 0, aberto = true;
     const cor = !aberto ? "var(--txt2)" : n >= 3 ? "var(--ruim)" : n >= 1 ? "#fbbf24" : "var(--ok)";
     return `<strong style="color:${cor}">${n === 0 ? "hoje" : n === 1 ? "1 dia" : n + " dias"}</strong>`; };
-  document.getElementById("retomarInfo").textContent = `${abertos.length} em aberto de ${lista.length} · quem não marcou prazo urgente · todos, sem filtro de período`;
-  tabela("tRetomar", [{ t: "Recebido", f: l => dataHora(l.criado_em) }, { t: "Esperando", f: espera }, { t: "Status", f: l => esc(st[l.status] || l.status) },
+  document.getElementById("retomarInfo").textContent = `${abertos.length} sem contato de ${lista.length} · quem não marcou prazo urgente · todos, sem filtro de período`;
+  tabela("tRetomar", [{ t: "Contato feito", f: check }, { t: "Recebido", f: l => dataHora(l.criado_em) }, { t: "Esperando", f: espera }, { t: "Status", f: l => esc(st[l.status] || l.status) },
     { t: "Nome", f: l => esc(l.nome) }, { t: "Empresa", f: l => esc(l.empresa), titulo: l => l.empresa },
     { t: "Contato", f: l => l.link_acao && /^(https:\/\/wa\.me\/|mailto:)/.test(l.link_acao) ? `<a href="${esc(l.link_acao)}" target="_blank" rel="noopener" style="color:var(--ac2)">${esc(l.contato)}</a>` : esc(l.contato) },
     { t: "Prazo", f: l => esc(l.prazo || "—") }, { t: "Dor", f: l => esc(l.dor || "—"), titulo: l => l.dor },
@@ -630,6 +639,19 @@ function leadsRetomar(D) {
     { t: "Origem", f: l => esc([l.origem, l.campanha].filter(Boolean).join(" · ") || "—") }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }],
     lista, "Nenhum lead sem prazo urgente até agora");
 }
+document.addEventListener("change", async e => {
+  const cb = e.target.closest("#tRetomar input[data-lead]"); if (!cb) return;
+  const marcado = cb.checked; cb.disabled = true;
+  try {
+    const r = await fetch("/api/contato", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Painel": "1" }, body: JSON.stringify({ id: cb.dataset.lead, marcado }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || "HTTP " + r.status);
+    await carregar();
+  } catch (err) {
+    cb.checked = !marcado; cb.disabled = false;
+    alert("Não foi possível salvar: " + err.message);
+  }
+});
 function avisoRobo(D) {
   const r = D.robos || {}, el = document.getElementById("robo");
   if (!r.total) { el.hidden = true; return; }

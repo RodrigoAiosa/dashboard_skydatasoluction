@@ -20,6 +20,10 @@
       "destination": "/api/index?rota=dados"
     },
     {
+      "source": "/api/contato",
+      "destination": "/api/index?rota=contato"
+    },
+    {
       "source": "/brasil-uf.json",
       "destination": "/api/index?rota=geo"
     },
