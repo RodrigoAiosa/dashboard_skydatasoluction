@@ -2367,5 +2367,47 @@
    "uf": "GO"
   }
  ],
- "inicio_dados": "2026-10-01"
+ "inicio_dados": "2026-10-01",
+ "leads_retomar": [
+  {
+   "criado_em": "2026-11-27T14:20:00-03:00",
+   "status": "novo",
+   "nome": "Maria Exemplo",
+   "empresa": "Empresa Fictícia",
+   "contato": "(11) 90000-0000",
+   "contato_tipo": "whatsapp",
+   "link_acao": "https://wa.me/5511900000000",
+   "setor": "Varejo",
+   "dor": "Relatórios manuais",
+   "prazo": "Nos próximos 1 a 3 meses",
+   "horas_semana": "De 5 a 15 horas",
+   "solucao": "Automação de relatórios e processos",
+   "case_nome": "Case de exemplo",
+   "origem": "LinkedIn",
+   "campanha": "raiox_video_03",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "dias_esperando": 4
+  },
+  {
+   "criado_em": "2026-11-30T10:05:00-03:00",
+   "status": "contatado",
+   "nome": "João Teste",
+   "empresa": "Indústria Modelo",
+   "contato": "joao@exemplo.com",
+   "contato_tipo": "email",
+   "link_acao": "mailto:joao@exemplo.com",
+   "setor": "Agro, indústria e máquinas",
+   "dor": "Dados espalhados em vários sistemas",
+   "prazo": "Ainda estou planejando",
+   "horas_semana": "Mais de 15 horas",
+   "solucao": "Integração de dados, ETL e Data Warehouse",
+   "case_nome": "Case de exemplo",
+   "origem": "Direto",
+   "campanha": null,
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "dias_esperando": 1
+  }
+ ]
 }

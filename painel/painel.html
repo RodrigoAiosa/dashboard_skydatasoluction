@@ -166,6 +166,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <section class="card c6"><h2>Botões e links mais clicados</h2><div class="rolar"><table id="tCliques"></table></div></section>
     <section class="card c6"><h2>Diagnósticos enviados</h2><div class="rolar"><table id="tConv"></table></div></section>
 
+    <section class="card c12" id="cardRetomar"><h2>Leads para retomar <span id="retomarInfo">quem não marcou prazo urgente · todos, sem filtro de período</span></h2><div class="rolar" style="max-height:420px"><table id="tRetomar"></table></div></section>
     <section class="card c12"><h2>Leads recebidos <span>cópia de segurança no Supabase · nenhum lead se perde se o Make parar</span></h2><div class="rolar" style="max-height:420px"><table id="tLeads"></table></div></section>
     <section class="card c12"><h2>Visitas recentes <span>últimas 25 do período</span></h2><div class="rolar"><table id="tRecentes"></table></div></section>
     <section class="card c12"><h2>Erros no site <span>erros de JavaScript vistos pelos visitantes</span></h2><div class="rolar"><table id="tErros"></table></div></section>
@@ -247,6 +248,7 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
       <tr><td>Raio-X dos dados</td><td>Uso da ferramenta: visitas que testaram, planilhas enviadas, exemplos abertos, dashboards e bases baixados, usos do antes e depois, cliques em "painel completo" e erros.</td></tr>
       <tr><td>Botões e links mais clicados</td><td>Os botões e links com mais cliques, a seção onde estão e em quantas visitas foram clicados.</td></tr>
       <tr><td>Diagnósticos enviados</td><td>Lista dos envios: quando, cidade, origem, aparelho, se usou o Raio-X antes e quantos minutos levou da entrada até enviar.</td></tr>
+      <tr><td>Leads para retomar</td><td>Todos os leads que <b>não</b> marcaram o prazo como "Urgente" no diagnóstico (marcaram "1 a 3 meses" ou "ainda estou planejando"). Para eles o site não oferece a Google Agenda, então a reunião precisa partir de você. A tabela ignora o filtro de período, para nenhum lead ficar esquecido. A coluna Esperando conta os dias desde o envio: verde no mesmo dia, amarelo a partir de 1 dia e vermelho a partir de 3 dias, enquanto o status não for fechado ou descartado. O contato é clicável e abre o WhatsApp ou o e-mail.</td></tr>
       <tr><td>Leads recebidos</td><td>Cada diagnóstico enviado pelo site, gravado direto no Supabase (tabela leads), com nome, empresa, contato, setor, dor, prazo, solução sugerida, status e a origem da visita. Funciona como cópia de segurança: o lead fica guardado mesmo se o Make estiver parado. O contato é clicável e abre o WhatsApp ou o e-mail. Para atualizar o status (contatado, proposta, fechado, descartado), edite a coluna status da tabela leads no Supabase.</td></tr>
       <tr><td>Visitas recentes</td><td>As 25 últimas visitas do período com duração, seções vistas, cliques, rolagem e se usou o Raio-X ou enviou o diagnóstico.</td></tr>
       <tr><td>Erros no site</td><td>Erros de JavaScript que aconteceram no navegador dos visitantes. Se aparecer algo aqui, alguma parte do site pode estar quebrada.</td></tr>
@@ -612,6 +614,22 @@ function leads(D) {
     { t: "Origem", f: l => esc([l.origem, l.campanha].filter(Boolean).join(" · ") || "—") }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }],
     D.leads, "Nenhum lead recebido no período");
 }
+function leadsRetomar(D) {
+  const st = { novo: "🆕 novo", contatado: "📞 contatado", proposta: "📄 proposta", fechado: "✅ fechado", descartado: "✖ descartado" };
+  const lista = D.leads_retomar || [], abertos = lista.filter(l => !["fechado", "descartado"].includes(l.status));
+  const espera = l => { const n = +l.dias_esperando || 0, aberto = !["fechado", "descartado"].includes(l.status);
+    const cor = !aberto ? "var(--txt2)" : n >= 3 ? "var(--ruim)" : n >= 1 ? "#fbbf24" : "var(--ok)";
+    return `<strong style="color:${cor}">${n === 0 ? "hoje" : n === 1 ? "1 dia" : n + " dias"}</strong>`; };
+  document.getElementById("retomarInfo").textContent = `${abertos.length} em aberto de ${lista.length} · quem não marcou prazo urgente · todos, sem filtro de período`;
+  tabela("tRetomar", [{ t: "Recebido", f: l => dataHora(l.criado_em) }, { t: "Esperando", f: espera }, { t: "Status", f: l => esc(st[l.status] || l.status) },
+    { t: "Nome", f: l => esc(l.nome) }, { t: "Empresa", f: l => esc(l.empresa), titulo: l => l.empresa },
+    { t: "Contato", f: l => l.link_acao && /^(https:\/\/wa\.me\/|mailto:)/.test(l.link_acao) ? `<a href="${esc(l.link_acao)}" target="_blank" rel="noopener" style="color:var(--ac2)">${esc(l.contato)}</a>` : esc(l.contato) },
+    { t: "Prazo", f: l => esc(l.prazo || "—") }, { t: "Dor", f: l => esc(l.dor || "—"), titulo: l => l.dor },
+    { t: "Horas/semana", f: l => esc(l.horas_semana || "—") }, { t: "Solução sugerida", f: l => esc(l.solucao || "—"), titulo: l => l.solucao },
+    { t: "Case citado", f: l => esc(l.case_nome || "—") },
+    { t: "Origem", f: l => esc([l.origem, l.campanha].filter(Boolean).join(" · ") || "—") }, { t: "Cidade", f: l => esc([l.cidade, l.uf].filter(Boolean).join(" · ") || "—") }],
+    lista, "Nenhum lead sem prazo urgente até agora");
+}
 function avisoRobo(D) {
   const r = D.robos || {}, el = document.getElementById("robo");
   if (!r.total) { el.hidden = true; return; }
@@ -625,7 +643,7 @@ const MULT_TESTE = 1042;
 const MODO_TESTE = URLP.get("teste") === "1";
 // só contagens; porcentagens, tempos, médias, datas e coordenadas ficam como estão
 const CONTAGENS = new Set(["sessoes", "visitantes", "paginas", "conversoes", "contatos", "contatos_agenda", "contatos_diagnostico", "contatos_whatsapp", "mobile", "sessoes_raiox", "recorrentes", "novos", "visitantes_com_aceite", "cliques", "acessos", "raiox", "diagnosticos", "visitas", "viram_secao", "viram_contato", "comecaram_diagnostico", "concluiram_perguntas", "enviaram", "planilhas", "exemplos", "dashboards", "bases", "antes_depois", "cta", "erros", "ocorrencias", "total", "previa_linkedin", "outros"]);
-const POR_VISITA = new Set(["recentes", "acessos", "conversoes", "leads"]); // listas de visitas individuais: não multiplicar
+const POR_VISITA = new Set(["recentes", "acessos", "conversoes", "leads", "leads_retomar"]); // listas de visitas individuais: não multiplicar
 function multiplicar(o) {
   if (Array.isArray(o)) return o.map(multiplicar);
   if (!o || typeof o !== "object") return o;
@@ -650,7 +668,7 @@ function desenhar(pacote) {
   document.getElementById("atual").textContent = (sel.ano ? rotuloPeriodo() + " · " : "") + hora;
   if (!erro && D.exemplo) { e.hidden = false; e.textContent = "ℹ️ Modo de teste: estes números são fictícios (PAINEL_EXEMPLO=1)."; }
   if (erro) return;
-  kpis(D); avisoRobo(D); serie(D); leads(D); funil(D); calor(D); raiox(D);
+  kpis(D); avisoRobo(D); serie(D); leadsRetomar(D); leads(D); funil(D); calor(D); raiox(D);
   const o = D.origem || [];
   grafico("gOrigem", { type: "bar", data: { labels: o.map(x => x.origem), datasets: [
       { label: "Visitas", data: o.map(x => x.sessoes), backgroundColor: "#00b4d8", borderRadius: 6, maxBarThickness: 22 },
