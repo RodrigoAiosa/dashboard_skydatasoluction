@@ -2413,5 +2413,53 @@
    "id": "22222222-2222-4222-8222-222222222222",
    "contatado_em": "2026-11-30T15:00:00-03:00"
   }
- ]
+ ],
+ "funil_raiox": {
+  "total": {
+   "visitas": 1716,
+   "usaram_raiox": 214,
+   "viram_resultado": 161,
+   "clicaram_contato": 38,
+   "enviaram_lead": 12,
+   "leads_total": 31
+  },
+  "campanhas": [
+   {
+    "campanha": "(sem campanha) · Direto",
+    "visitas": 980,
+    "usaram_raiox": 96,
+    "viram_resultado": 70,
+    "clicaram_contato": 15,
+    "enviaram_lead": 5,
+    "leads_total": 14
+   },
+   {
+    "campanha": "ferramentas_dez26",
+    "visitas": 312,
+    "usaram_raiox": 61,
+    "viram_resultado": 49,
+    "clicaram_contato": 13,
+    "enviaram_lead": 4,
+    "leads_total": 8
+   },
+   {
+    "campanha": "raiox_grafias_dez26",
+    "visitas": 244,
+    "usaram_raiox": 45,
+    "viram_resultado": 33,
+    "clicaram_contato": 8,
+    "enviaram_lead": 3,
+    "leads_total": 6
+   },
+   {
+    "campanha": "irmmleandro",
+    "visitas": 180,
+    "usaram_raiox": 12,
+    "viram_resultado": 9,
+    "clicaram_contato": 2,
+    "enviaram_lead": 0,
+    "leads_total": 3
+   }
+  ]
+ }
 }
