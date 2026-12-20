@@ -88,6 +88,7 @@ tbody tr:hover{background:rgba(0,180,216,.05)}
 .funil div{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4.5rem;gap:10px;align-items:center;font-size:.84rem}
 .funil i{height:26px;border-radius:8px;background:rgba(255,255,255,.05);overflow:hidden;position:relative}
 .funil i b{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:8px}
+.nota-funil{margin:10px 0 0;color:var(--mut);font-size:.75rem}
 .funil em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.funil em small{display:block;color:var(--mut);font-size:.7rem}
 .calor{display:grid;grid-template-columns:3.2rem repeat(24,minmax(0,1fr));gap:3px;font-size:.66rem;color:var(--mut)}
 .calor span{text-align:center}.calor .d{text-align:left;align-self:center}
@@ -143,6 +144,9 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
   <div class="grade">
     <section class="card c8"><h2>Visitas por dia <span>visitas, visitantes e diagnósticos enviados</span></h2><div class="alt"><canvas id="gSerie"></canvas></div></section>
     <section class="card c4"><h2>Funil até o diagnóstico <span>visitas do período</span></h2><div class="funil" id="funil"></div></section>
+
+    <section class="card c5"><h2>Funil do Raio-X <span class="mapa-topo"><label for="fCampFunil">Campanha</label><select id="fCampFunil"><option value="">Todas</option></select></span></h2><div class="funil" id="funilRx"></div><p class="nota-funil" id="funilRxNota"></p></section>
+    <section class="card c7"><h2>Funil do Raio-X por campanha <span>cada etapa conta só quem passou pela anterior</span></h2><div class="rolar" style="max-height:360px"><table id="tFunilRx"></table></div></section>
 
     <section class="card c5"><h2>De onde vêm as visitas <span>visitas e contatos por canal</span></h2><div class="alt"><canvas id="gOrigem"></canvas></div></section>
     <section class="card c7"><h2>Conversão por origem <span>origem × meio × campanha</span></h2><div class="rolar" style="max-height:360px"><table id="tCamp"></table></div></section>
@@ -237,6 +241,8 @@ footer{color:var(--mut);font-size:.75rem;text-align:center;padding:0 0 30px}
     <table><tbody>
       <tr><td>Visitas por dia</td><td>Linha azul = visitas, linha roxa tracejada = visitantes, barras verdes = diagnósticos enviados (escala da direita). Passe o mouse para ver os números do dia.</td></tr>
       <tr><td>Funil até o diagnóstico</td><td>Quantas visitas passaram por cada etapa: viram alguma seção → chegaram no Contato → começaram o diagnóstico → responderam as perguntas → enviaram. O % é sobre o total de visitas. A maior queda mostra onde melhorar.</td></tr>
+      <tr><td>Funil do Raio-X</td><td>Visitas → usaram o Raio-X (planilha própria ou exemplo) → viram o resultado (painel, base ou antes e depois) → clicaram em diagnóstico ou WhatsApp → enviaram o lead. Cada etapa conta só quem passou pela anterior; ao lado de cada etapa aparece o % em relação à etapa anterior, e à direita o % sobre o total de visitas. Use o filtro "Campanha" para ver o funil de um link marcado (ex.: ferramentas_dez26, irmmleandro). Visitas sem campanha aparecem como "(sem campanha) · origem".</td></tr>
+      <tr><td>Funil do Raio-X por campanha</td><td>O mesmo funil numa tabela, uma linha por campanha. "Lead via Raio-X" = enviou o diagnóstico depois de passar pelo Raio-X; "Leads (todos)" = todos os diagnósticos enviados naquela campanha. Mostra qual canal traz cliente, não só visita.</td></tr>
       <tr><td>De onde vêm as visitas</td><td>Barras azuis = visitas, verdes = contatos gerados por canal; passe o mouse para ver a taxa de contato e os diagnósticos. Origem de cada visita: Direto, Google, LinkedIn, WhatsApp, Instagram, Facebook, YouTube, IA (ChatGPT e outros), E-mail, Outros sites. Vem do link marcado (<b>?utm_source=</b>), do site anterior ou do app usado. WhatsApp e apps sem link marcado costumam aparecer como Direto.</td></tr>
       <tr><td>Conversão por origem</td><td>Visitas, contatos, % de contato e diagnósticos por origem, meio e campanha do link (ex.: LinkedIn · perfil · botao_perfil). Mostra qual canal e qual link trazem clientes, não só tráfego.</td></tr>
       <tr><td>Acessos por origem</td><td>Os últimos 100 acessos do período, um por linha: quando, origem, meio, campanha, site anterior, página de entrada, cidade, aparelho e duração. Use o filtro "Origem" para ver só um canal. Meio "link marcado" = veio por link com ?utm_source; "referencia" = veio de outro site sem marcação; "(nenhum)" = acesso direto.</td></tr>
@@ -500,6 +506,23 @@ function funil(D) {
   const et = [["Visitas", f.visitas], ["Viram alguma seção", f.viram_secao], ["Chegaram no Contato", f.viram_contato], ["Começaram o diagnóstico", f.comecaram_diagnostico], ["Responderam as perguntas", f.concluiram_perguntas], ["Enviaram o diagnóstico", f.enviaram]];
   document.getElementById("funil").innerHTML = et.map(([t, v]) => `<div><span>${t}${t === "Chegaram no Contato" && base ? `<small class="meta ${v / base >= .3 ? "ok" : "baixo"}">🎯 meta 30% · <strong>${v / base >= .3 ? "✔ atingida" : "abaixo"}</strong></small>` : ""}</span><i><b style="width:${base ? Math.max(2, v / base * 100) : 0}%"></b></i><em>${nf(v)}<small>${base ? nf(v / base * 100, 1) + "%" : "—"}</small></em></div>`).join("");
 }
+const ETAPAS_RX = [["Visitas", "visitas"], ["Usaram o Raio-X", "usaram_raiox"], ["Viram o resultado", "viram_resultado"], ["Clicaram em diagnóstico ou WhatsApp", "clicaram_contato"], ["Enviaram o lead", "enviaram_lead"]];
+function funilRaiox(D) {
+  const fr = D.funil_raiox || {}, camps = fr.campanhas || [];
+  const sel = document.getElementById("fCampFunil"), atual = sel.value;
+  sel.innerHTML = `<option value="">Todas</option>` + camps.map(c => `<option${c.campanha === atual ? " selected" : ""}>${esc(c.campanha)}</option>`).join("");
+  const f = (atual && camps.find(c => c.campanha === atual)) || fr.total || {}, base = f.visitas || 0;
+  document.getElementById("funilRx").innerHTML = ETAPAS_RX.map(([t, k], i) => {
+    const v = f[k] || 0, ant = i ? (f[ETAPAS_RX[i - 1][1]] || 0) : 0;
+    return `<div><span>${t}${i ? `<small class="meta">${ant ? nf(v / ant * 100, 1) + "% da etapa anterior" : "—"}</small>` : ""}</span><i><b style="width:${base ? Math.max(2, v / base * 100) : 0}%"></b></i><em>${nf(v)}<small>${base ? nf(v / base * 100, 1) + "%" : "—"}</small></em></div>`;
+  }).join("");
+  document.getElementById("funilRxNota").textContent = `Leads no total${atual ? " desta campanha" : ""}: ${nf(f.leads_total || 0)} (inclui quem enviou o diagnóstico sem usar o Raio-X).`;
+  const pct = (a, b) => b ? nf(100 * a / b, 1) + "%" : "—";
+  tabela("tFunilRx", [{ t: "Campanha", f: l => esc(l.campanha) }, { t: "Visitas", n: 1, f: l => nf(l.visitas) }, { t: "Usaram Raio-X", n: 1, f: l => nf(l.usaram_raiox) },
+    { t: "Viram resultado", n: 1, f: l => nf(l.viram_resultado) }, { t: "Clicaram contato", n: 1, f: l => nf(l.clicaram_contato) }, { t: "Lead via Raio-X", n: 1, f: l => nf(l.enviaram_lead) },
+    { t: "Leads (todos)", n: 1, f: l => nf(l.leads_total) }, { t: "% lead", n: 1, f: l => pct(l.leads_total, l.visitas) }], camps, "Sem visitas no período");
+}
+document.getElementById("fCampFunil").addEventListener("change", () => ultimo && funilRaiox(ultimo));
 function calor(D) {
   const m = {}; let mx = 0; (D.hora || []).forEach(x => { m[x.dia_semana + "-" + x.hora] = x.sessoes; mx = Math.max(mx, x.sessoes); });
   const dn = ["", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
@@ -664,7 +687,7 @@ function avisoRobo(D) {
 const MULT_TESTE = 1042;
 const MODO_TESTE = URLP.get("teste") === "1";
 // só contagens; porcentagens, tempos, médias, datas e coordenadas ficam como estão
-const CONTAGENS = new Set(["sessoes", "visitantes", "paginas", "conversoes", "contatos", "contatos_agenda", "contatos_diagnostico", "contatos_whatsapp", "mobile", "sessoes_raiox", "recorrentes", "novos", "visitantes_com_aceite", "cliques", "acessos", "raiox", "diagnosticos", "visitas", "viram_secao", "viram_contato", "comecaram_diagnostico", "concluiram_perguntas", "enviaram", "planilhas", "exemplos", "dashboards", "bases", "antes_depois", "cta", "erros", "ocorrencias", "total", "previa_linkedin", "outros"]);
+const CONTAGENS = new Set(["sessoes", "visitantes", "paginas", "conversoes", "contatos", "contatos_agenda", "contatos_diagnostico", "contatos_whatsapp", "mobile", "sessoes_raiox", "recorrentes", "novos", "visitantes_com_aceite", "cliques", "acessos", "raiox", "diagnosticos", "visitas", "viram_secao", "viram_contato", "comecaram_diagnostico", "concluiram_perguntas", "enviaram", "planilhas", "exemplos", "dashboards", "bases", "antes_depois", "cta", "erros", "ocorrencias", "total", "previa_linkedin", "outros", "usaram_raiox", "viram_resultado", "clicaram_contato", "enviaram_lead", "leads_total"]);
 const POR_VISITA = new Set(["recentes", "acessos", "conversoes", "leads", "leads_retomar"]); // listas de visitas individuais: não multiplicar
 function multiplicar(o) {
   if (Array.isArray(o)) return o.map(multiplicar);
@@ -690,7 +713,7 @@ function desenhar(pacote) {
   document.getElementById("atual").textContent = (sel.ano ? rotuloPeriodo() + " · " : "") + hora;
   if (!erro && D.exemplo) { e.hidden = false; e.textContent = "ℹ️ Modo de teste: estes números são fictícios (PAINEL_EXEMPLO=1)."; }
   if (erro) return;
-  kpis(D); avisoRobo(D); serie(D); leadsRetomar(D); leads(D); funil(D); calor(D); raiox(D);
+  kpis(D); avisoRobo(D); serie(D); leadsRetomar(D); leads(D); funil(D); funilRaiox(D); calor(D); raiox(D);
   const o = D.origem || [];
   grafico("gOrigem", { type: "bar", data: { labels: o.map(x => x.origem), datasets: [
       { label: "Visitas", data: o.map(x => x.sessoes), backgroundColor: "#00b4d8", borderRadius: 6, maxBarThickness: 22 },
